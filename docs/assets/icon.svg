@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs><linearGradient id="gSheetGuard" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="hsl(120 68% 40%)"/><stop offset="1" stop-color="hsl(148 72% 30%)"/>
+  </linearGradient></defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#gSheetGuard)"/>
+  <g transform="translate(28 28) scale(3)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></g>
+</svg>

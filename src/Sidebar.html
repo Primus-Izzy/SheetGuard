@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
     <base target="_top">
@@ -534,6 +534,112 @@
             from { opacity: 0; transform: translateY(-10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        button.quick-action {
+            font-family: inherit;
+            width: 100%;
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 200;
+            text-align: center;
+            padding: 120px 24px 0;
+            color: #3c4043;
+        }
+
+        .list-loading {
+            text-align: center;
+            padding: 20px;
+            color: #5f6368;
+            font-size: 13px;
+        }
+
+        .protection-item {
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .protection-item input[type="checkbox"] {
+            width: auto;
+            margin: 3px 2px 0 0;
+            flex: none;
+        }
+
+        .protection-info {
+            flex: 1 1 0;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .protection-type {
+            flex: none;
+            white-space: nowrap;
+            overflow-wrap: normal;
+        }
+
+        /* In a 300 px sidebar the buttons get their own line under the text. */
+        .protection-actions {
+            flex-basis: 100%;
+            padding-left: 22px;
+        }
+
+        .button.small {
+            font-size: 12px;
+            padding: 4px 8px;
+            min-height: 28px;
+        }
+
+        .editor-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 0;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .editor-row input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            flex: none;
+        }
+
+        .editor-row label {
+            margin: 0;
+            font-weight: normal;
+        }
+
+        .status-line {
+            font-size: 13px;
+            color: #3c4043;
+            margin-bottom: 12px;
+        }
+
+        .status-line.on {
+            color: #137333;
+        }
+
+        .status-line.off {
+            color: #b06000;
+        }
+
+        textarea:disabled, input:disabled, select:disabled {
+            background: #f1f3f4;
+            color: #5f6368;
+        }
+
+        .tab:focus-visible, .button:focus-visible, .quick-action:focus-visible {
+            outline: 2px solid #1a73e8;
+            outline-offset: 1px;
+        }
     </style>
 </head>
 <body>
@@ -544,29 +650,29 @@
     <div class="container">
         <!-- Quick Actions -->
         <div class="quick-actions">
-            <div class="quick-action" onclick="protectCurrentRange()">
+            <button type="button" class="quick-action" onclick="protectCurrentRange()">
                 <span class="icon">🎯</span>
                 <span>Protect Range</span>
-            </div>
-            <div class="quick-action" onclick="protectCurrentSheet()">
+            </button>
+            <button type="button" class="quick-action" onclick="protectCurrentSheet()">
                 <span class="icon">📄</span>
                 <span>Protect Sheet</span>
-            </div>
-            <div class="quick-action" onclick="viewAuditLog()">
+            </button>
+            <button type="button" class="quick-action" onclick="viewAuditLog()">
                 <span class="icon">📋</span>
                 <span>View Audit</span>
-            </div>
-            <div class="quick-action" onclick="openSettings()">
+            </button>
+            <button type="button" class="quick-action" onclick="openSettings()">
                 <span class="icon">⚙️</span>
                 <span>Settings</span>
-            </div>
+            </button>
         </div>
 
         <!-- Navigation Tabs -->
         <div class="tabs">
-            <button class="tab active" onclick="switchTab('protect')">Protect</button>
-            <button class="tab" onclick="switchTab('manage')">Manage</button>
-            <button class="tab" onclick="switchTab('audit')">Audit</button>
+            <button class="tab active" data-tab="protect" onclick="switchTab('protect')">Protect</button>
+            <button class="tab" data-tab="manage" onclick="switchTab('manage')">Manage</button>
+            <button class="tab" data-tab="audit" onclick="switchTab('audit')">Audit</button>
         </div>
 
         <!-- Protect Tab -->
@@ -592,36 +698,45 @@
                             <div class="stat-label">Range Protections</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-number violations" id="recentViolations">0</div>
-                            <div class="stat-label">Recent Violations</div>
+                            <div class="stat-number violations" id="flaggedEdits">0</div>
+                            <div class="stat-label">Edits Past a Warning</div>
                         </div>
                     </div>
+                    <div class="help-text" id="auditStateLine">Checking change auditing...</div>
                 </div>
             </div>
 
             <!-- Range Protection -->
-            <div class="section">
+            <div class="section" id="rangeSection">
                 <div class="section-header">
                     <span>🎯 Protect Range</span>
                 </div>
                 <div class="section-content">
                     <div class="form-group">
                         <label for="protectRangeInput">Range to Protect</label>
-                        <input type="text" id="protectRangeInput" placeholder="A1:C10 or select range in sheet">
-                        <div class="help-text">Enter a range notation or select cells in your sheet</div>
+                        <input type="text" id="protectRangeInput" placeholder="A1:C10 or Sheet1!A1:C10">
+                        <div class="help-text">Type a range, or select cells in the sheet and click Use Selected Range</div>
                     </div>
-                    
+
                     <div class="form-group">
                         <label for="rangeDescription">Description</label>
-                        <input type="text" id="rangeDescription" placeholder="Enter protection description">
+                        <input type="text" id="rangeDescription" placeholder="e.g. Approved budget figures">
                     </div>
-                    
+
                     <div class="form-group">
-                        <label for="rangeEditors">Editors (Email addresses, one per line)</label>
-                        <textarea id="rangeEditors" rows="3" placeholder="user@example.com&#10;another@example.com&#10;Leave empty to restrict to yourself only"></textarea>
-                        <div class="help-text">Only these users will be able to edit the protected range</div>
+                        <label for="rangeMode">Who can edit</label>
+                        <select id="rangeMode" onchange="onModeChange('range')">
+                            <option value="restrict">Only the editors listed below</option>
+                            <option value="warning">Anyone, after a warning</option>
+                        </select>
                     </div>
-                    
+
+                    <div class="form-group">
+                        <label for="rangeEditors">Editors (email addresses, one per line)</label>
+                        <textarea id="rangeEditors" rows="3" placeholder="colleague@example.com"></textarea>
+                        <div class="help-text" id="rangeEditorsHelp">You and the spreadsheet owner always keep edit access. Leave empty to restrict the range to you (and the owner).</div>
+                    </div>
+
                     <div class="button-group">
                         <button class="button success" onclick="protectRange()">
                             Protect Range
@@ -630,11 +745,12 @@
                             Use Selected Range
                         </button>
                     </div>
+                    <div class="help-text">SheetGuard asks you to confirm in the spreadsheet, listing who will be able to edit, before anything changes.</div>
                 </div>
             </div>
 
             <!-- Sheet Protection -->
-            <div class="section">
+            <div class="section" id="sheetSection">
                 <div class="section-header">
                     <span>📄 Protect Sheet</span>
                 </div>
@@ -645,18 +761,26 @@
                             <option value="">Loading sheets...</option>
                         </select>
                     </div>
-                    
+
                     <div class="form-group">
                         <label for="sheetDescription">Description</label>
-                        <input type="text" id="sheetDescription" placeholder="Enter protection description">
+                        <input type="text" id="sheetDescription" placeholder="e.g. Final payroll figures">
                     </div>
-                    
+
                     <div class="form-group">
-                        <label for="sheetEditors">Editors (Email addresses, one per line)</label>
-                        <textarea id="sheetEditors" rows="3" placeholder="user@example.com&#10;another@example.com&#10;Leave empty to restrict to yourself only"></textarea>
-                        <div class="help-text">Only these users will be able to edit the protected sheet</div>
+                        <label for="sheetMode">Who can edit</label>
+                        <select id="sheetMode" onchange="onModeChange('sheet')">
+                            <option value="restrict">Only the editors listed below</option>
+                            <option value="warning">Anyone, after a warning</option>
+                        </select>
                     </div>
-                    
+
+                    <div class="form-group">
+                        <label for="sheetEditors">Editors (email addresses, one per line)</label>
+                        <textarea id="sheetEditors" rows="3" placeholder="colleague@example.com"></textarea>
+                        <div class="help-text" id="sheetEditorsHelp">You and the spreadsheet owner always keep edit access. Leave empty to restrict the sheet to you (and the owner).</div>
+                    </div>
+
                     <div class="button-group">
                         <button class="button success" onclick="protectSheet()">
                             Protect Sheet
@@ -731,8 +855,17 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="bulkEditors">Editors (Email addresses, one per line)</label>
-                        <textarea id="bulkEditors" rows="2" placeholder="Leave empty to restrict to yourself only"></textarea>
+                        <label for="bulkMode">Who can edit</label>
+                        <select id="bulkMode" onchange="onModeChange('bulk')">
+                            <option value="restrict">Only the editors listed below</option>
+                            <option value="warning">Anyone, after a warning</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bulkEditors">Editors (email addresses, one per line)</label>
+                        <textarea id="bulkEditors" rows="2" placeholder="colleague@example.com"></textarea>
+                        <div class="help-text" id="bulkEditorsHelp">You and the spreadsheet owner always keep edit access. Leave empty to restrict them to you (and the owner).</div>
                     </div>
 
                     <div class="button-group">
@@ -743,7 +876,7 @@
                             Protect Matches
                         </button>
                     </div>
-                    <div class="help-text" id="bulkPreviewResult">Preview first: you will be asked to confirm the sheet names and row counts before anything is protected.</div>
+                    <div class="help-text" id="bulkPreviewResult">Preview first: you will be asked to confirm the sheet names, row counts and editors before anything is protected. Anything already protected is skipped.</div>
                 </div>
             </div>
 
@@ -779,7 +912,7 @@
                     <div class="form-group">
                         <label for="complianceEmail">Email the report</label>
                         <select id="complianceEmail">
-                            <option value="yes">Yes, to the configured owner address</option>
+                            <option value="yes">Yes, to the alert address in Settings</option>
                             <option value="no">No, just write the sheet</option>
                         </select>
                     </div>
@@ -807,11 +940,33 @@
                 </div>
                 <div class="section-content">
                     <div class="protection-list" id="protectionsList">
-                        <div class="loading">
-                            <div class="spinner"></div>
-                            <div>Loading protections...</div>
-                        </div>
+                        <div class="list-loading">Loading protections...</div>
                     </div>
+                    <div class="help-text">Tick protections to remove several at once. Use Editors to add or remove people.</div>
+                </div>
+            </div>
+
+            <!-- Change Editors -->
+            <div class="section hidden" id="editorPanel">
+                <div class="section-header">
+                    <span>👥 Change Editors</span>
+                    <button class="button secondary" onclick="closeEditorPanel()">Close</button>
+                </div>
+                <div class="section-content">
+                    <div class="status-line" id="editorPanelTarget"></div>
+                    <div class="form-group">
+                        <label>Current editors</label>
+                        <div id="editorPanelCurrent"></div>
+                        <div class="help-text">Tick the people to remove. You and the spreadsheet owner always keep access.</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="editorPanelAdd">Add editors (email addresses, one per line)</label>
+                        <textarea id="editorPanelAdd" rows="2" placeholder="colleague@example.com"></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button class="button" onclick="applyEditorChanges()">Apply Changes</button>
+                    </div>
+                    <div class="help-text">You will be asked to confirm exactly who is added and removed.</div>
                 </div>
             </div>
 
@@ -822,6 +977,9 @@
                 </div>
                 <div class="section-content">
                     <div class="button-group">
+                        <button class="button danger" onclick="removeSelectedProtections()">
+                            Remove Selected
+                        </button>
                         <button class="button warning" onclick="removeAllRangeProtections()">
                             Remove All Range Protections
                         </button>
@@ -830,7 +988,7 @@
                         </button>
                     </div>
                     <div class="help-text">
-                        ⚠️ <strong>Warning:</strong> Bulk actions cannot be undone. Use with caution.
+                        ⚠️ <strong>Warning:</strong> removed protections cannot be restored from SheetGuard. You are shown the list and asked to confirm first. SheetGuard's own log protections and protections you cannot edit are never included.
                     </div>
                 </div>
             </div>
@@ -838,6 +996,23 @@
 
         <!-- Audit Tab -->
         <div class="tab-content" id="auditTab">
+            <!-- Change Auditing -->
+            <div class="section">
+                <div class="section-header">
+                    <span>🛰️ Change Auditing</span>
+                </div>
+                <div class="section-content">
+                    <div class="status-line" id="auditStatusText">Checking...</div>
+                    <div class="button-group">
+                        <button class="button success hidden" id="auditOnButton" onclick="startAuditing()">Turn On Change Auditing</button>
+                        <button class="button warning hidden" id="auditOffButton" onclick="stopAuditing()">Turn Off Change Auditing</button>
+                    </div>
+                    <div class="help-text">
+                        When on, edits to protected ranges, and to the sheets chosen in Settings, are logged to a hidden sheet. Edits made by scripts, other add-ons or the Sheets API, and some paste or undo operations, never reach the edit trigger and are not logged. Google only shares an editor's email address inside the same Google Workspace domain; otherwise the editor is recorded as "unknown".
+                    </div>
+                </div>
+            </div>
+
             <!-- Recent Activity -->
             <div class="section">
                 <div class="section-header">
@@ -846,10 +1021,7 @@
                 </div>
                 <div class="section-content">
                     <div class="audit-log" id="auditLogList">
-                        <div class="loading">
-                            <div class="spinner"></div>
-                            <div>Loading audit log...</div>
-                        </div>
+                        <div class="list-loading">Loading audit log...</div>
                     </div>
                 </div>
             </div>
@@ -869,7 +1041,7 @@
                         </button>
                     </div>
                     <div class="help-text">
-                        💡 Export creates a detailed spreadsheet with all audit entries for analysis.
+                        💡 Export copies the audit log (newest first) to a new sheet. Existing sheets are never overwritten.
                     </div>
                 </div>
             </div>
@@ -883,29 +1055,23 @@
             <div class="section-content">
                 <div class="help-text">
                     <strong>Getting Started:</strong><br>
-                    1. Protect important ranges or entire sheets<br>
-                    2. Specify who can edit protected areas<br>
-                    3. Monitor changes through the audit log<br>
-                    4. Export reports for compliance and analysis<br><br>
-                    
-                    <strong>Best Practices:</strong><br>
-                    • Use descriptive names for protections<br>
-                    • Regularly review audit logs for unauthorized access<br>
-                    • Keep editor lists minimal and up-to-date<br>
-                    • Export audit reports periodically for compliance<br><br>
-                    
-                    <strong>Security Features:</strong><br>
-                    • Real-time change tracking and logging<br>
-                    • Email alerts for unauthorized edit attempts<br>
-                    • Granular permission controls<br>
-                    • Complete audit trails
+                    1. Protect important ranges or entire sheets and choose who can edit them. You and the spreadsheet owner always keep access.<br>
+                    2. Confirm the change in the dialog SheetGuard shows in the spreadsheet.<br>
+                    3. Turn on change auditing in the Audit tab to log edits.<br>
+                    4. Export the audit log or a compliance report when you need a record.<br><br>
+
+                    <strong>Good to know:</strong><br>
+                    • Sheets blocks people who are not editors of a restricted range, so those attempts never reach SheetGuard.<br>
+                    • "Anyone, after a warning" protections let people edit; SheetGuard logs each such edit and can email the alert address in Settings.<br>
+                    • Anyone who can edit the spreadsheet can also edit the hidden log after a warning, so treat it as a record, not tamper-proof evidence.<br>
+                    • Keep editor lists minimal and review them on the Manage tab.
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Loading Overlay -->
-    <div class="loading" id="loadingOverlay">
+    <div class="loading-overlay" id="loadingOverlay">
         <div class="spinner"></div>
         <div id="loadingText">Loading...</div>
     </div>
@@ -915,6 +1081,12 @@
         let currentProtections = [];
         let auditEntries = [];
         let sheets = [];
+        let currentUser = '';
+        let ownerEmail = '';
+        let editingIndex = -1;
+
+        const RESTRICT_HELP = 'You and the spreadsheet owner always keep edit access. Leave empty to restrict it to you (and the owner).';
+        const WARNING_HELP = 'Everyone with edit access can still edit after confirming a warning, so no editor list is used.';
 
         // Initialize the sidebar
         document.addEventListener('DOMContentLoaded', function() {
@@ -923,12 +1095,40 @@
 
         function initializeSidebar() {
             buildComplianceHourOptions();
+            showTab(window.SHEETGUARD_START_TAB || 'protect');
             loadAvailableSheets();
             loadProtections();
+            loadAuditStatus();
             loadAuditLog();
             refreshProtectionStats();
             loadComplianceSchedule();
-            setupEventListeners();
+        }
+
+        function errorText(error) {
+            return error && error.message ? error.message : String(error);
+        }
+
+        // Failure handler that shows the server's message to the user.
+        function failWith(prefix) {
+            return function(error) {
+                hideLoading();
+                showAlert(prefix + ': ' + errorText(error), 'error');
+            };
+        }
+
+        // google.script.run delivers null when a result cannot be sent.
+        function noResponse(result) {
+            if (result) return false;
+            hideLoading();
+            showAlert('SheetGuard did not return an answer. Refresh and try again.', 'error');
+            return true;
+        }
+
+        function parseEmails(text) {
+            return String(text || '')
+                .split(/[\s,;]+/)
+                .map(function(part) { return part.trim(); })
+                .filter(function(part) { return part.length > 0; });
         }
 
         // Drive the loading overlay that is already in the markup
@@ -941,6 +1141,25 @@
             document.getElementById('loadingOverlay').style.display = 'none';
         }
 
+        function onModeChange(prefix) {
+            const warning = document.getElementById(prefix + 'Mode').value === 'warning';
+            document.getElementById(prefix + 'Editors').disabled = warning;
+            document.getElementById(prefix + 'EditorsHelp').textContent = warning ? WARNING_HELP : RESTRICT_HELP;
+        }
+
+        function readMode(prefix) {
+            const warningOnly = document.getElementById(prefix + 'Mode').value === 'warning';
+            return {
+                warningOnly: warningOnly,
+                editors: warningOnly ? [] : parseEmails(document.getElementById(prefix + 'Editors').value)
+            };
+        }
+
+        function whoText(result) {
+            if (result.warningOnly) return 'Anyone can edit it after confirming a warning.';
+            return 'Who can edit: ' + (result.editors || []).join(', ') + '.';
+        }
+
         // --- Bulk protection by pattern ---
 
         function onBulkTargetChange() {
@@ -949,6 +1168,7 @@
         }
 
         function readBulkConfig() {
+            const mode = readMode('bulk');
             return {
                 target: document.getElementById('bulkTarget').value,
                 pattern: document.getElementById('bulkPattern').value,
@@ -957,10 +1177,8 @@
                 columnPatternType: document.getElementById('bulkColumnPatternType').value,
                 includeHeaderRow: document.getElementById('bulkIncludeHeader').value === 'yes',
                 description: document.getElementById('bulkDescription').value || 'Bulk protection by pattern',
-                editors: document.getElementById('bulkEditors').value
-                    .split('\n')
-                    .map(function(line) { return line.trim(); })
-                    .filter(function(line) { return line.length > 0; })
+                warningOnly: mode.warningOnly,
+                editors: mode.editors
             };
         }
 
@@ -970,13 +1188,20 @@
 
             google.script.run
                 .withSuccessHandler(function(result) {
+                    if (noResponse(result)) {
+                        output.textContent = '';
+                        return;
+                    }
                     if (!result.success) {
                         output.textContent = 'Error: ' + result.error;
                         return;
                     }
 
+                    const skipped = result.skipped && result.skipped.length ?
+                        ' ' + result.skipped.length + ' already protected (left unchanged).' : '';
+
                     if (result.rangeCount === 0) {
-                        output.textContent = 'Nothing matches that pattern.';
+                        output.textContent = 'Nothing new matches that pattern.' + skipped;
                         return;
                     }
 
@@ -991,22 +1216,24 @@
                     const shown = names.slice(0, 10).join(', ');
                     const extra = names.length > 10 ? ' and ' + (names.length - 10) + ' more' : '';
                     output.textContent = result.rangeCount + ' match(es) across ' + result.sheetCount +
-                        ' sheet(s), ' + result.rowCount + ' row(s): ' + shown + extra;
+                        ' sheet(s), ' + result.rowCount + ' row(s): ' + shown + extra + '.' + skipped;
                 })
                 .withFailureHandler(function(error) {
-                    output.textContent = 'Error: ' + error;
+                    output.textContent = 'Error: ' + errorText(error);
+                    showAlert('Preview failed: ' + errorText(error), 'error');
                 })
                 .previewBulkProtection(readBulkConfig());
         }
 
         function applyBulkProtection() {
-            showLoading('Applying bulk protection...');
+            showLoading('Confirm in the spreadsheet: SheetGuard lists what will be protected and who can edit before anything changes.');
 
             google.script.run
                 .withSuccessHandler(function(result) {
                     hideLoading();
+                    if (noResponse(result)) return;
                     if (result.success) {
-                        showAlert(result.message, 'success');
+                        showAlert(result.message, result.failures && result.failures.length ? 'warning' : 'success');
                         document.getElementById('bulkPreviewResult').textContent = result.message;
                         loadProtections();
                         refreshProtectionStats();
@@ -1016,10 +1243,7 @@
                         showAlert('Bulk protection failed: ' + result.error, 'error');
                     }
                 })
-                .withFailureHandler(function(error) {
-                    hideLoading();
-                    showAlert('Bulk protection failed: ' + error, 'error');
-                })
+                .withFailureHandler(failWith('Bulk protection failed'))
                 .bulkProtectByPattern(readBulkConfig());
         }
 
@@ -1044,9 +1268,13 @@
                     document.getElementById('complianceFrequency').value = schedule.frequency || 'weekly';
                     document.getElementById('complianceHour').value = String(schedule.hour === undefined ? 8 : schedule.hour);
                     document.getElementById('complianceEmail').value = schedule.emailReport === false ? 'no' : 'yes';
+                    document.getElementById('complianceResult').textContent = schedule.enabled ?
+                        'Scheduled export is on (' + schedule.frequency + ', ' + schedule.timeZone + ')' +
+                        (schedule.by ? ', set by ' + schedule.by : '') + '.' :
+                        'Times are in ' + schedule.timeZone + '.';
                 })
                 .withFailureHandler(function(error) {
-                    console.error('Could not load compliance schedule:', error);
+                    document.getElementById('complianceResult').textContent = 'Could not load the schedule: ' + errorText(error);
                 })
                 .getComplianceSchedule();
         }
@@ -1061,6 +1289,7 @@
 
             google.script.run
                 .withSuccessHandler(function(result) {
+                    if (noResponse(result)) return;
                     if (result.success) {
                         document.getElementById('complianceResult').textContent = result.message;
                         showAlert(result.message, 'success');
@@ -1068,9 +1297,7 @@
                         showAlert('Could not save schedule: ' + result.error, 'error');
                     }
                 })
-                .withFailureHandler(function(error) {
-                    showAlert('Could not save schedule: ' + error, 'error');
-                })
+                .withFailureHandler(failWith('Could not save schedule'))
                 .scheduleComplianceExport(config);
         }
 
@@ -1080,6 +1307,7 @@
             google.script.run
                 .withSuccessHandler(function(result) {
                     hideLoading();
+                    if (noResponse(result)) return;
                     if (result.success) {
                         const summary = result.protectionCount + ' protection(s), ' +
                             result.auditEntries + ' audit entries, written to ' + result.sheetName +
@@ -1090,67 +1318,64 @@
                         showAlert('Export failed: ' + result.error, 'error');
                     }
                 })
-                .withFailureHandler(function(error) {
-                    hideLoading();
-                    showAlert('Export failed: ' + error, 'error');
-                })
+                .withFailureHandler(failWith('Export failed'))
                 .exportComplianceReport();
         }
 
-        function setupEventListeners() {
-            // The range box is filled by the "Use selected range" button, which
-            // reads the real selection from the sheet.
+        // --- Tabs ---
+
+        function showTab(tabName) {
+            if (!document.getElementById(tabName + 'Tab')) tabName = 'protect';
+            document.querySelectorAll('.tab').forEach(function(tab) {
+                tab.classList.toggle('active', tab.getAttribute('data-tab') === tabName);
+            });
+            document.querySelectorAll('.tab-content').forEach(function(content) {
+                content.classList.toggle('active', content.id === tabName + 'Tab');
+            });
         }
 
         function switchTab(tabName) {
-            // Update tab buttons
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            event.target.classList.add('active');
-
-            // Update tab content
-            document.querySelectorAll('.tab-content').forEach(content => {
-                content.classList.remove('active');
-            });
-            document.getElementById(tabName + 'Tab').classList.add('active');
+            showTab(tabName);
 
             // Refresh data when switching to certain tabs
             if (tabName === 'manage') {
                 loadProtections();
             } else if (tabName === 'audit') {
+                loadAuditStatus();
                 loadAuditLog();
             }
         }
 
+        // --- Protect ---
+
         function loadAvailableSheets() {
             const sheetSelector = document.getElementById('sheetSelector');
             sheetSelector.innerHTML = '<option value="">Loading sheets...</option>';
-            
+
             google.script.run
                 .withSuccessHandler(function(sheetList) {
-                    sheets = sheetList;
-                    displaySheetOptions(sheetList);
+                    sheets = sheetList || [];
+                    displaySheetOptions(sheets);
                 })
                 .withFailureHandler(function(error) {
-                    console.error('Error loading sheets:', error);
                     sheetSelector.innerHTML = '<option value="">Error loading sheets</option>';
+                    showAlert('Could not load the sheet list: ' + errorText(error), 'error');
                 })
                 .getAllSheets();
         }
 
         function displaySheetOptions(sheetList) {
             const sheetSelector = document.getElementById('sheetSelector');
-            
+
             if (!sheetList || sheetList.length === 0) {
                 sheetSelector.innerHTML = '<option value="">No sheets found</option>';
                 return;
             }
 
             let html = '<option value="">Select a sheet...</option>';
-            sheetList.forEach(sheet => {
+            sheetList.forEach(function(sheet) {
                 const selected = sheet.isActive ? ' selected' : '';
-                html += `<option value="${escapeHtml(sheet.name)}"${selected}>${escapeHtml(sheet.name)}${sheet.isActive ? ' (Active)' : ''}</option>`;
+                html += '<option value="' + escapeHtml(sheet.name) + '"' + selected + '>' + escapeHtml(sheet.name) + (sheet.isActive ? ' (Active)' : '') + '</option>';
             });
 
             sheetSelector.innerHTML = html;
@@ -1169,98 +1394,95 @@
                         return;
                     }
                     document.getElementById('protectRangeInput').value = result.a1;
-                    const picker = document.getElementById('sheetSelector');
-                    if (picker) picker.value = result.sheetName;
                     showAlert(result.message, 'success');
                 })
-                .withFailureHandler(handleError)
+                .withFailureHandler(failWith('Could not read the selection'))
                 .getSelectedRangeA1();
         }
 
         function protectCurrentRange() {
-            const rangeInput = document.getElementById('protectRangeInput');
-            rangeInput.focus();
-            showAlert('Enter the range you want to protect (e.g., A1:C10)', 'info');
+            showTab('protect');
+            document.getElementById('rangeSection').scrollIntoView();
+            useSelectedRange();
+            document.getElementById('rangeDescription').focus();
         }
 
         function protectCurrentSheet() {
-            switchTab('protect');
+            showTab('protect');
+            document.getElementById('sheetSection').scrollIntoView();
             document.getElementById('sheetSelector').focus();
-            showAlert('Select the sheet you want to protect', 'info');
         }
 
         function protectRange() {
             const rangeNotation = document.getElementById('protectRangeInput').value.trim();
             const description = document.getElementById('rangeDescription').value.trim();
-            const editorsText = document.getElementById('rangeEditors').value.trim();
-            
+            const mode = readMode('range');
+
             if (!rangeNotation) {
                 showAlert('Please enter a range to protect', 'error');
                 return;
             }
-            
+
             if (!description) {
                 showAlert('Please enter a description for the protection', 'error');
                 return;
             }
-            
-            const editors = editorsText ? editorsText.split('\n').filter(email => email.trim()) : [];
-            
-            showAlert('Protecting range...', 'info');
-            
+
+            showLoading('Confirm in the spreadsheet: SheetGuard lists who will be able to edit before anything changes.');
+
             google.script.run
                 .withSuccessHandler(function(result) {
+                    hideLoading();
+                    if (noResponse(result)) return;
                     if (result.success) {
-                        showAlert(`Range ${rangeNotation} protected successfully!`, 'success');
+                        showAlert('Protected ' + result.range + '. ' + whoText(result), 'success');
                         clearProtectionForm('range');
                         loadProtections();
                         refreshProtectionStats();
+                    } else if (result.cancelled) {
+                        showAlert(result.message, 'info');
                     } else {
                         showAlert('Error protecting range: ' + result.error, 'error');
                     }
                 })
-                .withFailureHandler(function(error) {
-                    console.error('Error protecting range:', error);
-                    showAlert('Error protecting range', 'error');
-                })
-                .protectRange(rangeNotation, description, editors);
+                .withFailureHandler(failWith('Error protecting range'))
+                .protectRange(rangeNotation, description, mode.editors, mode.warningOnly);
         }
 
         function protectSheet() {
             const sheetName = document.getElementById('sheetSelector').value;
             const description = document.getElementById('sheetDescription').value.trim();
-            const editorsText = document.getElementById('sheetEditors').value.trim();
-            
+            const mode = readMode('sheet');
+
             if (!sheetName) {
                 showAlert('Please select a sheet to protect', 'error');
                 return;
             }
-            
+
             if (!description) {
                 showAlert('Please enter a description for the protection', 'error');
                 return;
             }
-            
-            const editors = editorsText ? editorsText.split('\n').filter(email => email.trim()) : [];
-            
-            showAlert('Protecting sheet...', 'info');
-            
+
+            showLoading('Confirm in the spreadsheet: SheetGuard lists who will be able to edit before anything changes.');
+
             google.script.run
                 .withSuccessHandler(function(result) {
+                    hideLoading();
+                    if (noResponse(result)) return;
                     if (result.success) {
-                        showAlert(`Sheet "${sheetName}" protected successfully!`, 'success');
+                        showAlert('Sheet "' + result.sheet + '" protected. ' + whoText(result), 'success');
                         clearProtectionForm('sheet');
                         loadProtections();
                         refreshProtectionStats();
+                    } else if (result.cancelled) {
+                        showAlert(result.message, 'info');
                     } else {
                         showAlert('Error protecting sheet: ' + result.error, 'error');
                     }
                 })
-                .withFailureHandler(function(error) {
-                    console.error('Error protecting sheet:', error);
-                    showAlert('Error protecting sheet', 'error');
-                })
-                .protectSheet(sheetName, description, editors);
+                .withFailureHandler(failWith('Error protecting sheet'))
+                .protectSheet(sheetName, description, mode.editors, mode.warningOnly);
         }
 
         function clearProtectionForm(type) {
@@ -1275,252 +1497,408 @@
             }
         }
 
+        // --- Manage ---
+
+        function emptyState(icon, title, detail) {
+            return '<div class="empty-state"><div class="icon">' + icon + '</div><div>' + escapeHtml(title) + '</div>' +
+                (detail ? '<div style="font-size: 12px; margin-top: 8px;">' + escapeHtml(detail) + '</div>' : '') + '</div>';
+        }
+
         function loadProtections() {
             const protectionsList = document.getElementById('protectionsList');
-            protectionsList.innerHTML = '<div class="loading"><div class="spinner"></div><div>Loading protections...</div></div>';
-            
+            protectionsList.innerHTML = '<div class="list-loading">Loading protections...</div>';
+
             google.script.run
                 .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        currentProtections = result.protections;
-                        displayProtections(result.protections);
-                    } else {
-                        showAlert('Error loading protections: ' + result.error, 'error');
-                        protectionsList.innerHTML = '<div class="empty-state"><div class="icon">❌</div><div>Error loading protections</div></div>';
+                    if (!result || !result.success) {
+                        const message = result ? result.error : 'no answer from SheetGuard';
+                        showAlert('Error loading protections: ' + message, 'error');
+                        protectionsList.innerHTML = emptyState('❌', 'Error loading protections', message);
+                        return;
                     }
+                    currentProtections = result.protections || [];
+                    currentUser = result.currentUser || '';
+                    ownerEmail = result.owner || '';
+                    closeEditorPanel();
+                    displayProtections(currentProtections);
                 })
                 .withFailureHandler(function(error) {
-                    console.error('Error loading protections:', error);
-                    protectionsList.innerHTML = '<div class="empty-state"><div class="icon">❌</div><div>Error loading protections</div></div>';
+                    protectionsList.innerHTML = emptyState('❌', 'Error loading protections', errorText(error));
+                    showAlert('Error loading protections: ' + errorText(error), 'error');
                 })
                 .getAllProtections();
         }
 
+        function labelEmail(email) {
+            let label = email;
+            if (email && email === currentUser) label += ' (you)';
+            if (email && email === ownerEmail) label += ' (owner)';
+            return label;
+        }
+
+        function accessText(protection) {
+            if (protection.internal) return 'SheetGuard\'s own sheet: warning only, managed by the add-on';
+            if (protection.isWarningOnly) return 'Warning only: anyone with edit access can edit after a warning';
+            if (!protection.canEdit) return 'You cannot edit this protection, so its editors are not shown';
+            return 'Editors: ' + (protection.editors.length ? protection.editors.map(labelEmail).join(', ') : 'none listed');
+        }
+
         function displayProtections(protections) {
             const protectionsList = document.getElementById('protectionsList');
-            
+
             if (!protections || protections.length === 0) {
-                protectionsList.innerHTML = `
-                    <div class="empty-state">
-                        <div class="icon">🔒</div>
-                        <div>No protections found</div>
-                        <div style="font-size: 12px; margin-top: 8px;">Create your first protection using the Protect tab</div>
-                    </div>
-                `;
+                protectionsList.innerHTML = emptyState('🔒', 'No protections found', 'Create your first protection using the Protect tab');
                 return;
             }
 
             let html = '';
-            protections.forEach(protection => {
-                const editorsText = protection.editors.length > 0 ? 
-                    protection.editors.slice(0, 2).join(', ') + (protection.editors.length > 2 ? ` +${protection.editors.length - 2}` : '') :
-                    'No editors';
-                    
-                html += `
-                    <div class="protection-item">
-                        <div class="protection-info">
-                            <div class="protection-title">
-                                <span>${escapeHtml(protection.description || 'Unnamed Protection')}</span>
-                                <span class="protection-type ${escapeHtml(String(protection.type).toLowerCase())}">${escapeHtml(protection.type)}</span>
-                            </div>
-                            <div class="protection-details">
-                                Sheet: ${escapeHtml(protection.sheet)} | Range: ${escapeHtml(protection.range)}
-                            </div>
-                            <div class="protection-editors">
-                                Editors: ${escapeHtml(editorsText)}
-                            </div>
-                        </div>
-                        <div class="protection-actions">
-                            <button class="button danger" style="font-size: 12px; padding: 4px 8px;" 
-                                    onclick="removeProtection(decodeURIComponent('${jsArg(protection.sheet)}'), decodeURIComponent('${protection.type === 'RANGE' ? jsArg(protection.range) : ''}'))">
-                                Remove
-                            </button>
-                        </div>
-                    </div>
-                `;
+            protections.forEach(function(protection, index) {
+                const selectable = !protection.internal && protection.canEdit;
+                html += '<div class="protection-item">' +
+                    (selectable ? '<input type="checkbox" class="protection-select" data-index="' + index + '" aria-label="Select this protection">' : '') +
+                    '<div class="protection-info">' +
+                        '<div class="protection-title">' +
+                            '<span>' + escapeHtml(protection.description || 'Unnamed Protection') + '</span>' +
+                            '<span class="protection-type ' + (protection.type === 'SHEET' ? 'sheet' : 'range') + '">' + escapeHtml(protection.type) + '</span>' +
+                        '</div>' +
+                        '<div class="protection-details">Sheet: ' + escapeHtml(protection.sheet) + ' | Range: ' + escapeHtml(protection.range) + '</div>' +
+                        '<div class="protection-editors">' + escapeHtml(accessText(protection)) + '</div>' +
+                    '</div>' +
+                    (selectable ?
+                        '<div class="protection-actions">' +
+                            (protection.isWarningOnly ? '' : '<button class="button secondary small" onclick="openEditorPanel(' + index + ')">Editors</button>') +
+                            '<button class="button danger small" onclick="removeProtectionAt(' + index + ')">Remove</button>' +
+                        '</div>' : '') +
+                '</div>';
             });
 
             protectionsList.innerHTML = html;
         }
 
-        function removeProtection(sheetName, rangeNotation) {
-            const confirmMessage = rangeNotation ? 
-                `Remove protection from range ${rangeNotation} in sheet "${sheetName}"?` :
-                `Remove protection from entire sheet "${sheetName}"?`;
-                
-            if (!confirm(confirmMessage)) {
+        // Identifies exactly one protection for the server.
+        function keyOf(protection) {
+            return {
+                sheet: protection.sheet,
+                type: protection.type,
+                range: protection.range,
+                ordinal: protection.ordinal,
+                description: protection.description
+            };
+        }
+
+        function removableProtections(filter) {
+            return currentProtections.filter(function(protection) {
+                return !protection.internal && protection.canEdit && filter(protection);
+            });
+        }
+
+        function removeProtectionAt(index) {
+            const protection = currentProtections[index];
+            if (!protection) return;
+            removeProtectionKeys([keyOf(protection)]);
+        }
+
+        function removeSelectedProtections() {
+            const keys = [];
+            document.querySelectorAll('#protectionsList .protection-select').forEach(function(box) {
+                const protection = currentProtections[parseInt(box.getAttribute('data-index'), 10)];
+                if (box.checked && protection) keys.push(keyOf(protection));
+            });
+            if (keys.length === 0) {
+                showAlert('Tick the protections you want to remove first.', 'info');
                 return;
             }
-            
-            showAlert('Removing protection...', 'info');
-            
-            google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        showAlert('Protection removed successfully!', 'success');
-                        loadProtections();
-                        refreshProtectionStats();
-                    } else {
-                        showAlert('Error removing protection: ' + result.error, 'error');
-                    }
-                })
-                .withFailureHandler(function(error) {
-                    console.error('Error removing protection:', error);
-                    showAlert('Error removing protection', 'error');
-                })
-                .removeProtection(sheetName, rangeNotation || null);
+            removeProtectionKeys(keys);
         }
 
         function removeAllRangeProtections() {
-            if (!confirm('Remove ALL range protections? This cannot be undone.')) {
+            const list = removableProtections(function(protection) { return protection.type === 'RANGE'; });
+            if (list.length === 0) {
+                showAlert('No range protections that you can remove.', 'info');
                 return;
             }
-            
-            const rangeProtections = currentProtections.filter(p => p.type === 'RANGE');
-            if (rangeProtections.length === 0) {
-                showAlert('No range protections to remove', 'info');
-                return;
-            }
-            
-            // Remove each range protection
-            let removed = 0;
-            rangeProtections.forEach((protection, index) => {
-                setTimeout(() => {
-                    google.script.run
-                        .withSuccessHandler(function(result) {
-                            removed++;
-                            if (removed === rangeProtections.length) {
-                                showAlert(`Removed ${removed} range protections`, 'success');
-                                loadProtections();
-                                refreshProtectionStats();
-                            }
-                        })
-                        .removeProtection(protection.sheet, protection.range);
-                }, index * 100); // Stagger requests
-            });
+            removeProtectionKeys(list.map(keyOf));
         }
 
         function removeAllProtections() {
-            if (!confirm('Remove ALL protections (ranges AND sheets)? This cannot be undone.')) {
+            const list = removableProtections(function() { return true; });
+            if (list.length === 0) {
+                showAlert('No protections that you can remove.', 'info');
                 return;
             }
-            
-            if (currentProtections.length === 0) {
-                showAlert('No protections to remove', 'info');
-                return;
-            }
-            
-            // Remove each protection
-            let removed = 0;
-            currentProtections.forEach((protection, index) => {
-                setTimeout(() => {
-                    google.script.run
-                        .withSuccessHandler(function(result) {
-                            removed++;
-                            if (removed === currentProtections.length) {
-                                showAlert(`Removed ${removed} protections`, 'success');
-                                loadProtections();
-                                refreshProtectionStats();
-                            }
-                        })
-                        .removeProtection(protection.sheet, protection.type === 'RANGE' ? protection.range : null);
-                }, index * 150); // Stagger requests
+            removeProtectionKeys(list.map(keyOf));
+        }
+
+        // One server call; the server lists the protections and asks for confirmation.
+        function removeProtectionKeys(keys) {
+            showLoading('Confirm in the spreadsheet: SheetGuard lists the protections before removing them.');
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    hideLoading();
+                    if (noResponse(result)) return;
+                    if (result.success) {
+                        showAlert(result.message, result.failures && result.failures.length ? 'warning' : 'success');
+                        loadProtections();
+                        refreshProtectionStats();
+                    } else if (result.cancelled) {
+                        showAlert(result.message, 'info');
+                    } else {
+                        showAlert('Could not remove protection: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(failWith('Could not remove protection'))
+                .removeProtections(keys);
+        }
+
+        function openEditorPanel(index) {
+            const protection = currentProtections[index];
+            if (!protection) return;
+            editingIndex = index;
+
+            const where = protection.type === 'SHEET' ? 'Sheet "' + protection.sheet + '"' : protection.sheet + '!' + protection.range;
+            document.getElementById('editorPanelTarget').textContent = where + (protection.description ? ' (' + protection.description + ')' : '');
+
+            let html = '';
+            protection.editors.forEach(function(email, i) {
+                const kept = email === currentUser || email === ownerEmail;
+                html += '<div class="editor-row">' +
+                    (kept ? '<span class="editor-tag">kept</span>' :
+                        '<input type="checkbox" class="editor-remove" id="editorRemove' + i + '" data-index="' + i + '">') +
+                    '<label for="editorRemove' + i + '">' + escapeHtml(labelEmail(email)) + '</label>' +
+                '</div>';
             });
+            document.getElementById('editorPanelCurrent').innerHTML = html || '<div class="help-text">No editors are listed.</div>';
+            document.getElementById('editorPanelAdd').value = '';
+
+            const panel = document.getElementById('editorPanel');
+            panel.classList.remove('hidden');
+            panel.scrollIntoView();
+        }
+
+        function closeEditorPanel() {
+            editingIndex = -1;
+            document.getElementById('editorPanel').classList.add('hidden');
+        }
+
+        function applyEditorChanges() {
+            const protection = currentProtections[editingIndex];
+            if (!protection) {
+                showAlert('Choose a protection on the list first.', 'info');
+                return;
+            }
+
+            const remove = [];
+            document.querySelectorAll('#editorPanelCurrent .editor-remove').forEach(function(box) {
+                const email = protection.editors[parseInt(box.getAttribute('data-index'), 10)];
+                if (box.checked && email) remove.push(email);
+            });
+            const add = parseEmails(document.getElementById('editorPanelAdd').value);
+
+            if (add.length === 0 && remove.length === 0) {
+                showAlert('Tick an editor to remove, or enter an email address to add.', 'info');
+                return;
+            }
+
+            showLoading('Confirm in the spreadsheet: SheetGuard lists exactly who is added and removed.');
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    hideLoading();
+                    if (noResponse(result)) return;
+                    if (result.success) {
+                        showAlert(result.message, 'success');
+                        loadProtections();
+                    } else if (result.cancelled) {
+                        showAlert(result.message, 'info');
+                    } else {
+                        showAlert('Could not change editors: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(failWith('Could not change editors'))
+                .updateProtectionEditors(keyOf(protection), add, remove);
+        }
+
+        // --- Audit ---
+
+        function loadAuditStatus() {
+            google.script.run
+                .withSuccessHandler(renderAuditStatus)
+                .withFailureHandler(function(error) {
+                    document.getElementById('auditStatusText').textContent = 'Could not check change auditing: ' + errorText(error);
+                    document.getElementById('auditStateLine').textContent = '';
+                })
+                .getAuditStatus();
+        }
+
+        function renderAuditStatus(status) {
+            const text = document.getElementById('auditStatusText');
+            const line = document.getElementById('auditStateLine');
+            const onButton = document.getElementById('auditOnButton');
+            const offButton = document.getElementById('auditOffButton');
+
+            if (!status || status.error) {
+                text.textContent = 'Could not check change auditing' + (status && status.error ? ': ' + status.error : '.');
+                line.textContent = '';
+                return;
+            }
+
+            let message;
+            if (status.on) {
+                message = 'On: edits are logged by ' + (status.byYou ? 'your account' : status.by) +
+                    (status.since ? ' since ' + status.since : '') + '.';
+                if (!status.canTurnOff) message += ' Only ' + status.by + ' or the spreadsheet owner can turn it off.';
+                onButton.textContent = 'Run It From My Account';
+                onButton.classList.toggle('hidden', !status.canTakeOver);
+                offButton.classList.toggle('hidden', !status.canTurnOff);
+            } else {
+                message = status.stale ?
+                    'Off: your edit trigger for this spreadsheet is missing, so edits are not being logged. Turn change auditing on again.' :
+                    'Off: edits are not being logged. Protection changes made with SheetGuard are still recorded.';
+                onButton.textContent = 'Turn On Change Auditing';
+                onButton.classList.remove('hidden');
+                offButton.classList.add('hidden');
+            }
+            message += ' ' + status.entries + (status.entries === 1 ? ' entry' : ' entries') +
+                ' in the log (the newest ' + status.cap + ' are kept).';
+
+            text.textContent = message;
+            text.className = 'status-line ' + (status.on ? 'on' : 'off');
+            line.textContent = 'Change auditing is ' + (status.on ? 'on' : 'off') + '. Manage it on the Audit tab.';
+        }
+
+        function startAuditing() {
+            showLoading('Turning on change auditing...');
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    hideLoading();
+                    if (noResponse(result)) return;
+                    if (result.success) {
+                        showAlert(result.message, 'success');
+                        renderAuditStatus(result.status);
+                        loadAuditLog();
+                    } else {
+                        showAlert('Could not turn on change auditing: ' + result.error, 'error');
+                        loadAuditStatus();
+                    }
+                })
+                .withFailureHandler(failWith('Could not turn on change auditing'))
+                .startAuditing();
+        }
+
+        function stopAuditing() {
+            showLoading('Confirm in the spreadsheet...');
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    hideLoading();
+                    if (noResponse(result)) return;
+                    if (result.success) {
+                        showAlert(result.message, 'success');
+                        renderAuditStatus(result.status);
+                        loadAuditLog();
+                    } else if (result.cancelled) {
+                        showAlert(result.message, 'info');
+                    } else {
+                        showAlert('Could not turn off change auditing: ' + result.error, 'error');
+                        loadAuditStatus();
+                    }
+                })
+                .withFailureHandler(failWith('Could not turn off change auditing'))
+                .stopAuditing();
         }
 
         function loadAuditLog() {
             const auditLogList = document.getElementById('auditLogList');
-            auditLogList.innerHTML = '<div class="loading"><div class="spinner"></div><div>Loading audit log...</div></div>';
-            
+            auditLogList.innerHTML = '<div class="list-loading">Loading audit log...</div>';
+
             google.script.run
                 .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        auditEntries = result.entries;
-                        displayAuditEntries(result.entries);
-                    } else {
-                        showAlert('Error loading audit log: ' + result.error, 'error');
-                        auditLogList.innerHTML = '<div class="empty-state"><div class="icon">❌</div><div>Error loading audit log</div></div>';
+                    if (!result || !result.success) {
+                        const message = result ? result.error : 'no answer from SheetGuard';
+                        showAlert('Error loading audit log: ' + message, 'error');
+                        auditLogList.innerHTML = emptyState('❌', 'Error loading audit log', message);
+                        return;
                     }
+                    auditEntries = result.entries || [];
+                    displayAuditEntries(auditEntries);
                 })
                 .withFailureHandler(function(error) {
-                    console.error('Error loading audit log:', error);
-                    auditLogList.innerHTML = '<div class="empty-state"><div class="icon">❌</div><div>Error loading audit log</div></div>';
+                    auditLogList.innerHTML = emptyState('❌', 'Error loading audit log', errorText(error));
+                    showAlert('Error loading audit log: ' + errorText(error), 'error');
                 })
                 .getAuditLogData(50);
         }
 
+        function actionLabel(actionType) {
+            if (actionType === 'EDIT_PAST_WARNING') return 'Edit past a warning';
+            return String(actionType || '').replace(/_/g, ' ');
+        }
+
         function displayAuditEntries(entries) {
             const auditLogList = document.getElementById('auditLogList');
-            
+
             if (!entries || entries.length === 0) {
-                auditLogList.innerHTML = `
-                    <div class="empty-state">
-                        <div class="icon">📋</div>
-                        <div>No audit entries yet</div>
-                        <div style="font-size: 12px; margin-top: 8px;">Activity will appear here as users edit protected areas</div>
-                    </div>
-                `;
+                auditLogList.innerHTML = emptyState('📋', 'No audit entries yet', 'Turn on change auditing above to start logging edits.');
                 return;
             }
 
             let html = '';
-            entries.forEach(entry => {
+            entries.forEach(function(entry) {
                 const isProtectedEdit = entry.isProtectedRange;
-                const timestamp = new Date(entry.timestamp).toLocaleString();
-                
-                html += `
-                    <div class="audit-entry ${isProtectedEdit ? 'protected-edit' : ''}">
-                        <div class="audit-timestamp">${timestamp}</div>
-                        <div class="audit-details">
-                            ${escapeHtml(entry.user)} • ${escapeHtml(entry.sheet)} • ${escapeHtml(entry.range)}
-                        </div>
-                        <div class="audit-details">
-                            "${escapeHtml(entry.oldValue || '')}" → "${escapeHtml(entry.newValue || '')}"
-                        </div>
-                        <div class="audit-action">${escapeHtml(entry.actionType)}${isProtectedEdit ? ' (PROTECTED)' : ''}</div>
-                    </div>
-                `;
+                const isEdit = entry.actionType === 'EDIT' || entry.actionType === 'EDIT_PAST_WARNING';
+                const details = isEdit ?
+                    '"' + escapeHtml(entry.oldValue) + '" → "' + escapeHtml(entry.newValue) + '"' :
+                    escapeHtml([entry.oldValue, entry.newValue].filter(function(part) { return part; }).join(' · '));
+
+                html += '<div class="audit-entry ' + (isProtectedEdit ? 'protected-edit' : '') + '">' +
+                    '<div class="audit-timestamp">' + escapeHtml(entry.time || entry.timestamp) + '</div>' +
+                    '<div class="audit-details">' + escapeHtml(entry.user) + ' • ' + escapeHtml(entry.sheet) + ' • ' + escapeHtml(entry.range) + '</div>' +
+                    (details ? '<div class="audit-details">' + details + '</div>' : '') +
+                    '<div class="audit-action">' + escapeHtml(actionLabel(entry.actionType)) + (isProtectedEdit ? ' (PROTECTED)' : '') + '</div>' +
+                '</div>';
             });
 
             auditLogList.innerHTML = html;
         }
 
         function refreshAuditLog() {
+            loadAuditStatus();
             loadAuditLog();
         }
 
         function viewFullAuditLog() {
-            google.script.run.viewAuditLog();
+            viewAuditLog();
         }
 
         function exportAuditReport() {
-            showAlert('Exporting audit report...', 'info');
-            
+            showLoading('Exporting audit report...');
+
             google.script.run
                 .withSuccessHandler(function(result) {
+                    hideLoading();
+                    if (noResponse(result)) return;
                     if (result.success) {
-                        showAlert(`Audit report exported! ${result.entriesExported} entries in new sheet.`, 'success');
+                        showAlert('Audit log exported: ' + result.entriesExported + ' entries in the new sheet "' + result.sheetName + '".', 'success');
                     } else {
                         showAlert('Error exporting report: ' + result.error, 'error');
                     }
                 })
-                .withFailureHandler(function(error) {
-                    console.error('Error exporting audit report:', error);
-                    showAlert('Error exporting audit report', 'error');
-                })
+                .withFailureHandler(failWith('Error exporting audit report'))
                 .exportAuditLog();
         }
 
         function refreshProtectionStats() {
             google.script.run
                 .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        displayProtectionStats(result.statistics);
+                    if (!result || !result.success) {
+                        showAlert('Could not load the protection overview: ' + (result ? result.error : 'no answer from SheetGuard'), 'error');
+                        return;
                     }
+                    displayProtectionStats(result.statistics);
                 })
-                .withFailureHandler(function(error) {
-                    console.error('Error getting protection statistics:', error);
-                })
+                .withFailureHandler(failWith('Could not load the protection overview'))
                 .getProtectionStatistics();
         }
 
@@ -1528,36 +1906,42 @@
             document.getElementById('totalProtections').textContent = stats.totalProtections;
             document.getElementById('sheetProtections').textContent = stats.sheetProtections;
             document.getElementById('rangeProtections').textContent = stats.rangeProtections;
-            document.getElementById('recentViolations').textContent = stats.unauthorizedAttempts;
+            document.getElementById('flaggedEdits').textContent = stats.flaggedEdits;
         }
 
         function viewAuditLog() {
-            google.script.run.viewAuditLog();
+            google.script.run
+                .withSuccessHandler(function() {
+                    loadAuditStatus();
+                })
+                .withFailureHandler(failWith('Could not open the audit log'))
+                .viewAuditLog();
         }
 
         function openSettings() {
-            google.script.run.openSettings();
+            google.script.run
+                .withFailureHandler(failWith('Could not open Settings'))
+                .openSettings();
         }
 
         function showAlert(message, type) {
             // Remove existing alerts
-            document.querySelectorAll('.alert').forEach(el => el.remove());
-            
+            document.querySelectorAll('.alert').forEach(function(el) { el.remove(); });
+
             const alert = document.createElement('div');
-            alert.className = `alert ${type}`;
-            alert.innerHTML = `
-                <span>${getAlertIcon(type)}</span>
-                <span>${escapeHtml(message)}</span>
-            `;
-            
-            document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
-            
-            // Auto-remove after 5 seconds
-            setTimeout(() => {
+            alert.className = 'alert ' + type;
+            alert.innerHTML = '<span>' + getAlertIcon(type) + '</span><span>' + escapeHtml(message) + '</span>';
+
+            const container = document.querySelector('.container');
+            container.insertBefore(alert, container.firstChild);
+            alert.scrollIntoView({ block: 'nearest' });
+
+            // Auto-remove after 8 seconds
+            setTimeout(function() {
                 if (alert.parentNode) {
                     alert.remove();
                 }
-            }, 5000);
+            }, 8000);
         }
 
         function getAlertIcon(type) {
@@ -1571,13 +1955,10 @@
         }
 
         function escapeHtml(text) {
-      return String(text == null ? '' : text).replace(/[&<>"']/g, function(c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-      });
-    }
-
-        // Encode a value for safe use inside an inline onclick='fn(decodeURIComponent("..."))' argument
-        function jsArg(v) { return encodeURIComponent(String(v == null ? '' : v)).replace(/'/g, '%27'); }
+            return String(text == null ? '' : text).replace(/[&<>"']/g, function(c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
     </script>
 </body>
 </html>

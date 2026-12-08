@@ -1,0 +1,118 @@
+{
+  "name": "SheetGuard",
+  "tagline": "Protect ranges and sheets, choose who edits them, and audit the changes",
+  "shortDescription": "Protect cells, ranges and whole sheets in Google Sheets, add or remove their editors after a clear confirmation, and log edits to protected areas with alerts and compliance reports.",
+  "description": "SheetGuard manages Google Sheets protections from one sidebar. Protect a range, a whole sheet, or every sheet or column whose name matches a pattern, and either let only the people you list edit it or let anyone edit after a warning. Before anything changes, SheetGuard asks you to confirm in the spreadsheet and lists exactly who will be able to edit. You and the spreadsheet owner always keep access.\n\nThe Manage tab lists every protection with its description and editors. Add or remove the editors of one protection, or remove the protections you tick, again after a confirmation that names them. SheetGuard never removes you or the owner, refuses a change that would leave a protection without an editor, and never touches a protection you did not pick.\n\nTurn on change auditing to log edits to protected ranges, and to the sheets you choose, in a hidden audit log sheet in the same spreadsheet. Every protection change made with SheetGuard and every settings change is logged too, with who made it. Edits made past a warning-only protection are flagged and can be emailed to an alert address, at most once per editor every ten minutes.\n\nThe log records what Google tells SheetGuard: an editor's email address is only shared inside the same Google Workspace domain, so other editors are recorded as \"unknown\", and edits made by scripts, other add-ons or the Sheets API, and some paste or undo operations, never reach the edit trigger. The log is a helpful record, not a complete or tamper-proof history.\n\nExport the audit log to a new sheet at any time, or write a compliance report that lists every protection, its editors and recent audit activity, on demand or daily, weekly or monthly at an hour you choose in the spreadsheet's time zone, optionally emailed to the alert address.\n\nSheetGuard runs entirely inside your Google account. Protections are Google Sheets' own, the audit log and reports are sheets in the same spreadsheet, settings are stored with the spreadsheet, emails are sent with your account, and no data is sent to any other service.",
+  "category": "Administration & management",
+  "features": [
+    "Protect a range or a whole sheet: only the editors you list, or anyone after a warning",
+    "Bulk protection by sheet name or column header pattern (contains, starts with, ends with, exact, regular expression), with a preview; anything already protected is skipped",
+    "A YES/NO confirmation that lists exactly who will be able to edit, before any protection or editor changes",
+    "You and the spreadsheet owner always keep access; a change that would leave a protection without an editor is refused",
+    "Manage tab: every protection with its description and editors; add or remove editors of one protection; remove the protections you tick",
+    "Change auditing that you turn on per spreadsheet: edits to protected ranges and to the sheets you choose are logged to a hidden audit log (newest 5,000 entries)",
+    "Protection changes, auditing on/off and settings changes are logged with who made them",
+    "Email alerts for edits made past a warning-only protection, sent to the alert address rather than the editor and throttled to one per editor every ten minutes",
+    "Audit export to a new sheet (an existing sheet is never replaced)",
+    "Compliance report of every protection and recent audit activity, on demand or on a daily, weekly or monthly schedule in the spreadsheet's time zone",
+    "Quick Protect Range from the menu for the selected cells",
+    "Text that looks like a formula is always stored as plain text in the log and reports"
+  ],
+  "howToUse": [
+    "Open your spreadsheet and choose Extensions > SheetGuard > Open Protection Manager.",
+    "On the Protect tab, type a range (or select cells and click Use Selected Range), add a description, choose who can edit, list any extra editors and click Protect Range. Answer YES to the question that lists who will be able to edit.",
+    "To protect many sheets or columns at once, fill in Bulk Protect by Pattern, click Preview Matches, then Protect Matches and confirm.",
+    "On the Manage tab, click Editors on a protection to add or remove people, or tick protections and click Remove Selected. Each change is confirmed first.",
+    "On the Audit tab, click Turn On Change Auditing to start logging edits. Set the alert address and the sheets to audit in Extensions > SheetGuard > Settings.",
+    "Use Export Full Report on the Audit tab, or Export Now and Save Schedule under Compliance Export on the Protect tab, to write reports to sheets."
+  ],
+  "scopes": [
+    {
+      "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
+      "why": "Reads and changes the protections of the current spreadsheet and writes SheetGuard's hidden audit log, audit exports and compliance report there, in the current spreadsheet only."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.container.ui",
+      "why": "Shows the Protection Manager sidebar, the Settings dialog and the YES/NO confirmations inside Google Sheets."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.scriptapp",
+      "why": "Creates the one edit trigger that logs changes after the user turns on change auditing, and the one time-driven trigger for a scheduled compliance report, and removes them when they are turned off."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.send_mail",
+      "why": "Sends alert emails and scheduled compliance report summaries with MailApp to the alert address set in Settings, or the spreadsheet owner (send only; SheetGuard cannot read email)."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/userinfo.email",
+      "why": "Reads the email address of the person using SheetGuard, and of the editor in the edit trigger where Google provides it, to keep that person as an editor, to refuse changes that would remove them or the owner, and to record who made each change."
+    }
+  ],
+  "dataUse": [
+    "SheetGuard reads the protections of the spreadsheet where it is used, the cells the user selects, the sheet names and, for bulk protection by column, the header row of each matching sheet.",
+    "While change auditing is on, each logged edit (time, the editor's email address or \"unknown\", sheet, range, and the old and new value of a single-cell edit) is written to a hidden sheet named _SheetGuard_Audit_Log in the same spreadsheet. The newest 5,000 entries are kept. Hidden is not private: everyone who can open the spreadsheet can read that sheet.",
+    "Protection changes made with SheetGuard, turning auditing on or off, compliance schedule changes and settings changes are recorded in the same log with who made them.",
+    "Settings (alert address, email alerts on or off, audited sheets), which user's trigger runs change auditing, and the compliance schedule are stored in the spreadsheet's add-on document properties. The IDs of the user's own triggers are stored in the user's add-on properties. After an alert, the editor's address is kept in the add-on's document cache for ten minutes to limit alert emails.",
+    "Alert emails (editor, sheet, range, time and protection description) and compliance report summaries are sent with the user's Google account to the alert address set in Settings, or to the spreadsheet owner when none is set.",
+    "Audit exports and the compliance report are written to sheets in the same spreadsheet.",
+    "No data leaves Google: SheetGuard calls no external service and loads no external scripts, fonts or stylesheets."
+  ],
+  "externalServices": [],
+  "keywords": [
+    "sheet protection",
+    "protected ranges",
+    "permissions",
+    "editors",
+    "audit log",
+    "audit trail",
+    "change tracking",
+    "compliance report",
+    "data security",
+    "google sheets security"
+  ],
+  "screenshot": {
+    "open": "openPermissionManager",
+    "sheet": "Budget (example)",
+    "setup": [
+      {
+        "eval": "(function () { var ss = SpreadsheetApp.getActive(); ss.rename('Team budget (example)'); var budget = ss.insertSheet('Budget (example)'); budget.getRange(1, 1, 6, 4).setValues([['Line item (example data)', 'Q1', 'Q2', 'Approved by'], ['Office rent', 12000, 12000, 'finance@example.com'], ['Software', 3400, 3600, 'finance@example.com'], ['Travel', 1800, 2200, 'ops@example.com'], ['Training', 900, 1500, 'ops@example.com'], ['Total', 18100, 19300, '']]); budget.getRange(1, 1, 1, 4).setFontWeight('bold'); var payroll = ss.insertSheet('Payroll (example)'); payroll.getRange(1, 1, 3, 3).setValues([['Employee (example data)', 'Monthly salary', 'Bank reference'], ['Example Person A', 4200, 'REF-0001'], ['Example Person B', 3900, 'REF-0002']]); var sample = ss.getSheetByName('Sheet1'); if (sample) ss.deleteSheet(sample); budget.activate(); })()"
+      },
+      {
+        "fn": "protectRange",
+        "args": [
+          "'Budget (example)'!B2:C6",
+          "Approved budget figures (example)",
+          [
+            "finance@example.com"
+          ],
+          false
+        ]
+      },
+      {
+        "fn": "protectRange",
+        "args": [
+          "'Budget (example)'!D2:D6",
+          "Approver column, warn before editing (example)",
+          [],
+          true
+        ]
+      },
+      {
+        "fn": "protectSheet",
+        "args": [
+          "Payroll (example)",
+          "Payroll sheet (example)",
+          [
+            "hr@example.com"
+          ],
+          false
+        ]
+      },
+      {
+        "fn": "startAuditing",
+        "args": []
+      }
+    ],
+    "scrollTo": ".quick-actions .quick-action:nth-child(3)"
+  }
+}

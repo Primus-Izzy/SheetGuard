@@ -119,14 +119,14 @@
                 <div class="form-group">
                     <div class="checkbox-row">
                         <input type="checkbox" id="emailAlerts" disabled>
-                        <label for="emailAlerts">Email on unauthorized edit attempts</label>
+                        <label for="emailAlerts">Email when someone edits past a protection warning</label>
                     </div>
-                    <div class="hint">When someone edits a protected range without permission, an alert email is sent to the notification address below.</div>
+                    <div class="hint">For protections set to "Anyone, after a warning": when someone clicks through the warning and edits, an alert email is sent to the notification address below (at most one per editor every ten minutes; every edit is still logged). Sheets itself blocks people who are not editors of a restricted range, so those attempts never reach SheetGuard.</div>
                 </div>
                 <div class="form-group">
                     <label for="alertEmail">Notification address</label>
                     <input type="email" id="alertEmail" class="input" placeholder="owner@example.com" disabled>
-                    <div class="hint">Alerts go here — the sheet owner or a security admin. Leave blank to use the spreadsheet owner. Alerts are never sent to the person who made the edit.</div>
+                    <div class="hint">Alerts and scheduled compliance reports go here: the sheet owner or a security admin. Leave blank to use the spreadsheet owner. Alerts are never sent to the person who made the edit.</div>
                 </div>
             </div>
         </div>
@@ -139,7 +139,7 @@
                         <input type="checkbox" id="auditAllSheets" disabled onchange="toggleSheetList()">
                         <label for="auditAllSheets">Audit edits on all sheets</label>
                     </div>
-                    <div class="hint">When off, only the sheets selected below (plus protected ranges) are logged to the audit trail.</div>
+                    <div class="hint">Edits are only logged while change auditing is on (Audit tab of the Protection Manager). Edits to protected ranges are always logged; when this box is off, edits to the sheets selected below are logged as well.</div>
                 </div>
                 <div class="form-group" id="auditedSheetsGroup">
                     <div class="sheet-list" id="sheetList">
@@ -152,6 +152,7 @@
         <div class="form-group">
             <button class="button" id="saveBtn" onclick="saveSettings()" disabled>Save Settings</button>
             <span class="spinner" id="status">Loading current settings…</span>
+            <div class="hint" style="margin-left: 0;">Settings apply to everyone using SheetGuard in this spreadsheet. While change auditing is on, only the person running it or the spreadsheet owner can change them. Each change is recorded in the audit log with the name of the person who made it.</div>
         </div>
     </div>
 
@@ -160,6 +161,9 @@
 
         var loadedSettings = null;
         var availableSheets = [];
+        // The audited-sheet list is only saved once the sheet list has loaded,
+        // so a failed load never wipes the saved selection.
+        var sheetsLoaded = false;
 
         function showAlert(message, type) {
             var host = document.getElementById('alertHost');
@@ -222,10 +226,11 @@
             google.script.run
                 .withSuccessHandler(function(sheets) {
                     availableSheets = sheets || [];
+                    sheetsLoaded = true;
                     if (loadedSettings !== null) renderSheetList();
                 })
                 .withFailureHandler(function(err) {
-                    document.getElementById('sheetList').innerHTML = '<span class="spinner">Could not load sheets</span>';
+                    document.getElementById('sheetList').innerHTML = '<span class="spinner">Could not load sheets: ' + escapeHtml(err.message) + '</span>';
                 })
                 .getAllSheets();
         }
@@ -248,9 +253,9 @@
             var newSettings = {
                 emailAlerts: document.getElementById('emailAlerts').checked,
                 alertEmail: alertEmail,
-                auditAllSheets: document.getElementById('auditAllSheets').checked,
-                auditedSheets: auditedSheets
+                auditAllSheets: document.getElementById('auditAllSheets').checked
             };
+            if (sheetsLoaded) newSettings.auditedSheets = auditedSheets;
 
             var btn = document.getElementById('saveBtn');
             btn.disabled = true;

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SheetGuard: Protect ranges and sheets, choose who edits them, and audit the changes</title>
+<meta name="description" content="Protect cells, ranges and whole sheets in Google Sheets, add or remove their editors after a clear confirmation, and log edits to protected areas with alerts and compliance reports.">
+<link rel="icon" href="assets/icon-128.png">
+<style>:root{--accent:hsl(120 65% 34%);--bg:#ffffff;--fg:#1d2330;--muted:#5b6475;--card:#f5f7fa;--line:#e3e7ee;--code:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#11141a;--fg:#e8ebf1;--muted:#a3abba;--card:#1a1f28;--line:#2a313d;--code:#232a35}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:var(--accent)}@media (prefers-color-scheme:dark){a{color:color-mix(in srgb,var(--accent) 55%,#fff)}}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line)}header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+header.top a.home{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:600}
+header.top nav{margin-left:auto;display:flex;gap:18px;font-size:15px}header.top nav a{color:var(--muted);text-decoration:none}
+.hero{display:grid;grid-template-columns:1fr;gap:28px;padding:48px 0 24px}
+@media(min-width:820px){.hero{grid-template-columns:1.05fr .95fr;align-items:center}}
+.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:12px 0}.hero p.lead{font-size:19px;color:var(--muted);margin:0 0 22px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--fg);background:var(--card)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn[aria-disabled=true]{opacity:.7;cursor:default}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.shot img{display:block;width:100%;height:auto}
+section{padding:28px 0;border-top:1px solid var(--line)}section h2{font-size:24px;margin:0 0 14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+ol.steps{padding-left:22px}ol.steps li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+code{background:var(--code);padding:2px 6px;border-radius:6px;font-size:.85em;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:26px 0 40px}
+.legal h1{font-size:34px;margin:36px 0 6px}.legal h2{font-size:21px;margin-top:30px}.legal p.meta{color:var(--muted)}
+.cat{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));padding:8px 0 40px}
+.cat a.item{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);text-decoration:none}
+.cat a.item:hover{border-color:var(--accent)}.cat .item p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--code);color:var(--muted)}</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="home" href="./"><img src="assets/icon-128.png" width="32" height="32" alt="">SheetGuard</a>
+<nav><a href="./#features">Features</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/Primus-Izzy/SheetGuard">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+<div class="hero">
+  <div>
+    <img src="assets/icon-128.png" width="72" height="72" alt="">
+    <h1>SheetGuard</h1>
+    <p class="lead">Protect ranges and sheets, choose who edits them, and audit the changes</p>
+    <div class="btns"><span class="btn primary" aria-disabled="true">Google Workspace Marketplace: coming soon</span><a class="btn" href="https://github.com/Primus-Izzy/SheetGuard">View source on GitHub</a></div>
+  </div>
+  <div class="shot"><img src="assets/screenshot-1.png" width="1280" height="800" alt="SheetGuard sidebar in a spreadsheet"></div>
+</div>
+<section><p>SheetGuard manages Google Sheets protections from one sidebar. Protect a range, a whole sheet, or every sheet or column whose name matches a pattern, and either let only the people you list edit it or let anyone edit after a warning. Before anything changes, SheetGuard asks you to confirm in the spreadsheet and lists exactly who will be able to edit. You and the spreadsheet owner always keep access.</p><p>The Manage tab lists every protection with its description and editors. Add or remove the editors of one protection, or remove the protections you tick, again after a confirmation that names them. SheetGuard never removes you or the owner, refuses a change that would leave a protection without an editor, and never touches a protection you did not pick.</p><p>Turn on change auditing to log edits to protected ranges, and to the sheets you choose, in a hidden audit log sheet in the same spreadsheet. Every protection change made with SheetGuard and every settings change is logged too, with who made it. Edits made past a warning-only protection are flagged and can be emailed to an alert address, at most once per editor every ten minutes.</p><p>The log records what Google tells SheetGuard: an editor&#39;s email address is only shared inside the same Google Workspace domain, so other editors are recorded as &quot;unknown&quot;, and edits made by scripts, other add-ons or the Sheets API, and some paste or undo operations, never reach the edit trigger. The log is a helpful record, not a complete or tamper-proof history.</p><p>Export the audit log to a new sheet at any time, or write a compliance report that lists every protection, its editors and recent audit activity, on demand or daily, weekly or monthly at an hour you choose in the spreadsheet&#39;s time zone, optionally emailed to the alert address.</p><p>SheetGuard runs entirely inside your Google account. Protections are Google Sheets&#39; own, the audit log and reports are sheets in the same spreadsheet, settings are stored with the spreadsheet, emails are sent with your account, and no data is sent to any other service.</p></section>
+<section id="features"><h2>Features</h2><div class="grid"><div class="card">Protect a range or a whole sheet: only the editors you list, or anyone after a warning</div><div class="card">Bulk protection by sheet name or column header pattern (contains, starts with, ends with, exact, regular expression), with a preview; anything already protected is skipped</div><div class="card">A YES/NO confirmation that lists exactly who will be able to edit, before any protection or editor changes</div><div class="card">You and the spreadsheet owner always keep access; a change that would leave a protection without an editor is refused</div><div class="card">Manage tab: every protection with its description and editors; add or remove editors of one protection; remove the protections you tick</div><div class="card">Change auditing that you turn on per spreadsheet: edits to protected ranges and to the sheets you choose are logged to a hidden audit log (newest 5,000 entries)</div><div class="card">Protection changes, auditing on/off and settings changes are logged with who made them</div><div class="card">Email alerts for edits made past a warning-only protection, sent to the alert address rather than the editor and throttled to one per editor every ten minutes</div><div class="card">Audit export to a new sheet (an existing sheet is never replaced)</div><div class="card">Compliance report of every protection and recent audit activity, on demand or on a daily, weekly or monthly schedule in the spreadsheet&#39;s time zone</div><div class="card">Quick Protect Range from the menu for the selected cells</div><div class="card">Text that looks like a formula is always stored as plain text in the log and reports</div></div></section>
+<section id="how"><h2>How to use</h2><ol class="steps"><li>Open your spreadsheet and choose Extensions &gt; SheetGuard &gt; Open Protection Manager.</li><li>On the Protect tab, type a range (or select cells and click Use Selected Range), add a description, choose who can edit, list any extra editors and click Protect Range. Answer YES to the question that lists who will be able to edit.</li><li>To protect many sheets or columns at once, fill in Bulk Protect by Pattern, click Preview Matches, then Protect Matches and confirm.</li><li>On the Manage tab, click Editors on a protection to add or remove people, or tick protections and click Remove Selected. Each change is confirmed first.</li><li>On the Audit tab, click Turn On Change Auditing to start logging edits. Set the alert address and the sheets to audit in Extensions &gt; SheetGuard &gt; Settings.</li><li>Use Export Full Report on the Audit tab, or Export Now and Save Schedule under Compliance Export on the Protect tab, to write reports to sheets.</li></ol></section>
+<section id="install"><h2>Install</h2>
+<p>SheetGuard is being reviewed for the Google Workspace Marketplace. Until then you can install it from source: the <a href="https://github.com/Primus-Izzy/SheetGuard#install">README</a> explains how, with or without developer tools.</p></section>
+<section id="permissions"><h2>Permissions</h2>
+<table><thead><tr><th>Google shows</th><th>Why SheetGuard needs it</th></tr></thead><tbody>
+<tr><td>View and manage the spreadsheet you use the add-on in<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>spreadsheets.<wbr>currentonly</code></td><td>Reads and changes the protections of the current spreadsheet and writes SheetGuard&#39;s hidden audit log, audit exports and compliance report there, in the current spreadsheet only.</td></tr>
+<tr><td>Display and run third-party web content in prompts and sidebars inside Google applications<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>script.<wbr>container.<wbr>ui</code></td><td>Shows the Protection Manager sidebar, the Settings dialog and the YES/NO confirmations inside Google Sheets.</td></tr>
+<tr><td>Allow the add-on to run when you are not present (triggers)<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>script.<wbr>scriptapp</code></td><td>Creates the one edit trigger that logs changes after the user turns on change auditing, and the one time-driven trigger for a scheduled compliance report, and removes them when they are turned off.</td></tr>
+<tr><td>Send email as you<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>script.<wbr>send_mail</code></td><td>Sends alert emails and scheduled compliance report summaries with MailApp to the alert address set in Settings, or the spreadsheet owner (send only; SheetGuard cannot read email).</td></tr>
+<tr><td>See your primary Google Account email address<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>userinfo.<wbr>email</code></td><td>Reads the email address of the person using SheetGuard, and of the editor in the edit trigger where Google provides it, to keep that person as an editor, to refuse changes that would remove them or the owner, and to record who made each change.</td></tr>
+</tbody></table>
+<p>Read the <a href="privacy.html">privacy policy</a> for what happens to your data.</p></section>
+<section id="support"><h2>Support</h2><p>Questions, bugs and feature requests: <a href="https://github.com/Primus-Izzy/SheetGuard/issues">open an issue on GitHub</a>. Contributions are welcome.</p></section>
+</main>
+<footer><div class="wrap">
+SheetGuard is open source under the MIT License. Not affiliated with or endorsed by Google. Google Sheets and Google Workspace are trademarks of Google LLC.
+<br><a href="https://primus-izzy.github.io/">All add-ons</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of service</a> · <a href="https://github.com/Primus-Izzy/SheetGuard/issues">Support</a>
+</div></footer>
+</body>
+</html>
