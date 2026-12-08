@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
     <base target="_top">
@@ -606,18 +606,18 @@
                 </div>
                 <div class="section-content">
                     <div class="form-group">
-                        <label>Range to Protect</label>
+                        <label for="protectRangeInput">Range to Protect</label>
                         <input type="text" id="protectRangeInput" placeholder="A1:C10 or select range in sheet">
                         <div class="help-text">Enter a range notation or select cells in your sheet</div>
                     </div>
                     
                     <div class="form-group">
-                        <label>Description</label>
+                        <label for="rangeDescription">Description</label>
                         <input type="text" id="rangeDescription" placeholder="Enter protection description">
                     </div>
                     
                     <div class="form-group">
-                        <label>Editors (Email addresses, one per line)</label>
+                        <label for="rangeEditors">Editors (Email addresses, one per line)</label>
                         <textarea id="rangeEditors" rows="3" placeholder="user@example.com&#10;another@example.com&#10;Leave empty to restrict to yourself only"></textarea>
                         <div class="help-text">Only these users will be able to edit the protected range</div>
                     </div>
@@ -640,19 +640,19 @@
                 </div>
                 <div class="section-content">
                     <div class="form-group">
-                        <label>Sheet to Protect</label>
+                        <label for="sheetSelector">Sheet to Protect</label>
                         <select id="sheetSelector">
                             <option value="">Loading sheets...</option>
                         </select>
                     </div>
                     
                     <div class="form-group">
-                        <label>Description</label>
+                        <label for="sheetDescription">Description</label>
                         <input type="text" id="sheetDescription" placeholder="Enter protection description">
                     </div>
                     
                     <div class="form-group">
-                        <label>Editors (Email addresses, one per line)</label>
+                        <label for="sheetEditors">Editors (Email addresses, one per line)</label>
                         <textarea id="sheetEditors" rows="3" placeholder="user@example.com&#10;another@example.com&#10;Leave empty to restrict to yourself only"></textarea>
                         <div class="help-text">Only these users will be able to edit the protected sheet</div>
                     </div>
@@ -665,6 +665,134 @@
                             Refresh Sheets
                         </button>
                     </div>
+                </div>
+            </div>
+
+            <!-- Bulk Protection by Pattern -->
+            <div class="section">
+                <div class="section-header">
+                    <span>🧩 Bulk Protect by Pattern</span>
+                </div>
+                <div class="section-content">
+                    <div class="form-group">
+                        <label for="bulkTarget">What to protect</label>
+                        <select id="bulkTarget" onchange="onBulkTargetChange()">
+                            <option value="sheets">Every sheet matching a name pattern</option>
+                            <option value="columns">Every column matching a header pattern</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bulkPatternType">Sheet name matches</label>
+                        <select id="bulkPatternType">
+                            <option value="contains">Contains</option>
+                            <option value="starts_with">Starts with</option>
+                            <option value="ends_with">Ends with</option>
+                            <option value="exact">Is exactly</option>
+                            <option value="regex">Regular expression</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bulkPattern">Sheet name pattern</label>
+                        <input type="text" id="bulkPattern" placeholder="e.g. Q1">
+                        <div class="help-text">Leave blank to match every sheet</div>
+                    </div>
+
+                    <div id="bulkColumnFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="bulkColumnPatternType">Column header matches</label>
+                            <select id="bulkColumnPatternType">
+                                <option value="contains">Contains</option>
+                                <option value="starts_with">Starts with</option>
+                                <option value="ends_with">Ends with</option>
+                                <option value="exact">Is exactly</option>
+                                <option value="regex">Regular expression</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bulkColumnPattern">Column header pattern</label>
+                            <input type="text" id="bulkColumnPattern" placeholder="e.g. Salary">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bulkIncludeHeader">Include the header row</label>
+                            <select id="bulkIncludeHeader">
+                                <option value="no">No, protect data rows only</option>
+                                <option value="yes">Yes, protect the header too</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bulkDescription">Description</label>
+                        <input type="text" id="bulkDescription" placeholder="Bulk protection by pattern">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bulkEditors">Editors (Email addresses, one per line)</label>
+                        <textarea id="bulkEditors" rows="2" placeholder="Leave empty to restrict to yourself only"></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="button secondary" onclick="previewBulkProtection()">
+                            Preview Matches
+                        </button>
+                        <button class="button success" onclick="applyBulkProtection()">
+                            Protect Matches
+                        </button>
+                    </div>
+                    <div class="help-text" id="bulkPreviewResult">Preview first: you will be asked to confirm the sheet names and row counts before anything is protected.</div>
+                </div>
+            </div>
+
+            <!-- Scheduled Compliance Export -->
+            <div class="section">
+                <div class="section-header">
+                    <span>📋 Compliance Export</span>
+                </div>
+                <div class="section-content">
+                    <div class="form-group">
+                        <label for="complianceEnabled">Scheduled export</label>
+                        <select id="complianceEnabled">
+                            <option value="no">Off</option>
+                            <option value="yes">On</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="complianceFrequency">How often</label>
+                        <select id="complianceFrequency">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly (Mondays)</option>
+                            <option value="monthly">Monthly (1st)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="complianceHour">Hour of day</label>
+                        <select id="complianceHour"></select>
+                        <div class="help-text">In this spreadsheet's time zone</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="complianceEmail">Email the report</label>
+                        <select id="complianceEmail">
+                            <option value="yes">Yes, to the configured owner address</option>
+                            <option value="no">No, just write the sheet</option>
+                        </select>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="button" onclick="saveComplianceSchedule()">
+                            Save Schedule
+                        </button>
+                        <button class="button secondary" onclick="runComplianceExport()">
+                            Export Now
+                        </button>
+                    </div>
+                    <div class="help-text" id="complianceResult"></div>
                 </div>
             </div>
         </div>
@@ -770,7 +898,7 @@
                     • Real-time change tracking and logging<br>
                     • Email alerts for unauthorized edit attempts<br>
                     • Granular permission controls<br>
-                    • Comprehensive audit trails
+                    • Complete audit trails
                 </div>
             </div>
         </div>
@@ -794,19 +922,184 @@
         });
 
         function initializeSidebar() {
+            buildComplianceHourOptions();
             loadAvailableSheets();
             loadProtections();
             loadAuditLog();
             refreshProtectionStats();
+            loadComplianceSchedule();
             setupEventListeners();
         }
 
+        // Drive the loading overlay that is already in the markup
+        function showLoading(text) {
+            document.getElementById('loadingText').textContent = text || 'Loading...';
+            document.getElementById('loadingOverlay').style.display = 'block';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        // --- Bulk protection by pattern ---
+
+        function onBulkTargetChange() {
+            const target = document.getElementById('bulkTarget').value;
+            document.getElementById('bulkColumnFields').style.display = target === 'columns' ? 'block' : 'none';
+        }
+
+        function readBulkConfig() {
+            return {
+                target: document.getElementById('bulkTarget').value,
+                pattern: document.getElementById('bulkPattern').value,
+                patternType: document.getElementById('bulkPatternType').value,
+                columnPattern: document.getElementById('bulkColumnPattern').value,
+                columnPatternType: document.getElementById('bulkColumnPatternType').value,
+                includeHeaderRow: document.getElementById('bulkIncludeHeader').value === 'yes',
+                description: document.getElementById('bulkDescription').value || 'Bulk protection by pattern',
+                editors: document.getElementById('bulkEditors').value
+                    .split('\n')
+                    .map(function(line) { return line.trim(); })
+                    .filter(function(line) { return line.length > 0; })
+            };
+        }
+
+        function previewBulkProtection() {
+            const output = document.getElementById('bulkPreviewResult');
+            output.textContent = 'Checking what matches...';
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (!result.success) {
+                        output.textContent = 'Error: ' + result.error;
+                        return;
+                    }
+
+                    if (result.rangeCount === 0) {
+                        output.textContent = 'Nothing matches that pattern.';
+                        return;
+                    }
+
+                    const names = [];
+                    result.matches.forEach(function(match) {
+                        const label = match.column
+                            ? match.sheet + ' · ' + match.column + ' (' + match.range + ')'
+                            : match.sheet;
+                        if (names.indexOf(label) === -1) names.push(label);
+                    });
+
+                    const shown = names.slice(0, 10).join(', ');
+                    const extra = names.length > 10 ? ' and ' + (names.length - 10) + ' more' : '';
+                    output.textContent = result.rangeCount + ' match(es) across ' + result.sheetCount +
+                        ' sheet(s), ' + result.rowCount + ' row(s): ' + shown + extra;
+                })
+                .withFailureHandler(function(error) {
+                    output.textContent = 'Error: ' + error;
+                })
+                .previewBulkProtection(readBulkConfig());
+        }
+
+        function applyBulkProtection() {
+            showLoading('Applying bulk protection...');
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    hideLoading();
+                    if (result.success) {
+                        showAlert(result.message, 'success');
+                        document.getElementById('bulkPreviewResult').textContent = result.message;
+                        loadProtections();
+                        refreshProtectionStats();
+                    } else if (result.cancelled) {
+                        showAlert(result.message, 'info');
+                    } else {
+                        showAlert('Bulk protection failed: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    hideLoading();
+                    showAlert('Bulk protection failed: ' + error, 'error');
+                })
+                .bulkProtectByPattern(readBulkConfig());
+        }
+
+        // --- Compliance export ---
+
+        function buildComplianceHourOptions() {
+            const select = document.getElementById('complianceHour');
+            let html = '';
+            for (let hour = 0; hour < 24; hour++) {
+                const label = (hour < 10 ? '0' + hour : String(hour)) + ':00';
+                html += '<option value="' + hour + '">' + label + '</option>';
+            }
+            select.innerHTML = html;
+            select.value = '8';
+        }
+
+        function loadComplianceSchedule() {
+            google.script.run
+                .withSuccessHandler(function(schedule) {
+                    if (!schedule) return;
+                    document.getElementById('complianceEnabled').value = schedule.enabled ? 'yes' : 'no';
+                    document.getElementById('complianceFrequency').value = schedule.frequency || 'weekly';
+                    document.getElementById('complianceHour').value = String(schedule.hour === undefined ? 8 : schedule.hour);
+                    document.getElementById('complianceEmail').value = schedule.emailReport === false ? 'no' : 'yes';
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Could not load compliance schedule:', error);
+                })
+                .getComplianceSchedule();
+        }
+
+        function saveComplianceSchedule() {
+            const config = {
+                enabled: document.getElementById('complianceEnabled').value === 'yes',
+                frequency: document.getElementById('complianceFrequency').value,
+                hour: parseInt(document.getElementById('complianceHour').value, 10),
+                emailReport: document.getElementById('complianceEmail').value === 'yes'
+            };
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        document.getElementById('complianceResult').textContent = result.message;
+                        showAlert(result.message, 'success');
+                    } else {
+                        showAlert('Could not save schedule: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    showAlert('Could not save schedule: ' + error, 'error');
+                })
+                .scheduleComplianceExport(config);
+        }
+
+        function runComplianceExport() {
+            showLoading('Building compliance report...');
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    hideLoading();
+                    if (result.success) {
+                        const summary = result.protectionCount + ' protection(s), ' +
+                            result.auditEntries + ' audit entries, written to ' + result.sheetName +
+                            ' at ' + result.generatedAt + '.';
+                        document.getElementById('complianceResult').textContent = summary;
+                        showAlert('Compliance report written to ' + result.sheetName, 'success');
+                    } else {
+                        showAlert('Export failed: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    hideLoading();
+                    showAlert('Export failed: ' + error, 'error');
+                })
+                .exportComplianceReport();
+        }
+
         function setupEventListeners() {
-            // Auto-fill range input when user types
-            document.getElementById('protectRangeInput').addEventListener('focus', function() {
-                // This would ideally get the currently selected range from the sheet
-                // For now, we'll show a helpful placeholder
-            });
+            // The range box is filled by the "Use selected range" button, which
+            // reads the real selection from the sheet.
         }
 
         function switchTab(tabName) {
@@ -857,7 +1150,7 @@
             let html = '<option value="">Select a sheet...</option>';
             sheetList.forEach(sheet => {
                 const selected = sheet.isActive ? ' selected' : '';
-                html += `<option value="${sheet.name}"${selected}>${sheet.name}${sheet.isActive ? ' (Active)' : ''}</option>`;
+                html += `<option value="${escapeHtml(sheet.name)}"${selected}>${escapeHtml(sheet.name)}${sheet.isActive ? ' (Active)' : ''}</option>`;
             });
 
             sheetSelector.innerHTML = html;
@@ -869,9 +1162,19 @@
         }
 
         function useSelectedRange() {
-            showAlert('Please select a range in your sheet, then click this button again', 'info');
-            // This would ideally get the selected range from Google Sheets
-            // For now, we'll provide instructions
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (!result || result.success === false) {
+                        showAlert(String((result && result.message) || 'Nothing is selected.'), 'info');
+                        return;
+                    }
+                    document.getElementById('protectRangeInput').value = result.a1;
+                    const picker = document.getElementById('sheetSelector');
+                    if (picker) picker.value = result.sheetName;
+                    showAlert(result.message, 'success');
+                })
+                .withFailureHandler(handleError)
+                .getSelectedRangeA1();
         }
 
         function protectCurrentRange() {
@@ -1018,7 +1321,7 @@
                         <div class="protection-info">
                             <div class="protection-title">
                                 <span>${escapeHtml(protection.description || 'Unnamed Protection')}</span>
-                                <span class="protection-type ${protection.type.toLowerCase()}">${protection.type}</span>
+                                <span class="protection-type ${escapeHtml(String(protection.type).toLowerCase())}">${escapeHtml(protection.type)}</span>
                             </div>
                             <div class="protection-details">
                                 Sheet: ${escapeHtml(protection.sheet)} | Range: ${escapeHtml(protection.range)}
@@ -1029,7 +1332,7 @@
                         </div>
                         <div class="protection-actions">
                             <button class="button danger" style="font-size: 12px; padding: 4px 8px;" 
-                                    onclick="removeProtection('${escapeHtml(protection.sheet)}', '${protection.type === 'RANGE' ? escapeHtml(protection.range) : ''}')">
+                                    onclick="removeProtection(decodeURIComponent('${jsArg(protection.sheet)}'), decodeURIComponent('${protection.type === 'RANGE' ? jsArg(protection.range) : ''}'))">
                                 Remove
                             </button>
                         </div>
@@ -1174,7 +1477,7 @@
                         <div class="audit-details">
                             "${escapeHtml(entry.oldValue || '')}" → "${escapeHtml(entry.newValue || '')}"
                         </div>
-                        <div class="audit-action">${entry.actionType}${isProtectedEdit ? ' (PROTECTED)' : ''}</div>
+                        <div class="audit-action">${escapeHtml(entry.actionType)}${isProtectedEdit ? ' (PROTECTED)' : ''}</div>
                     </div>
                 `;
             });
@@ -1268,10 +1571,13 @@
         }
 
         function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
+      return String(text == null ? '' : text).replace(/[&<>"']/g, function(c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+        // Encode a value for safe use inside an inline onclick='fn(decodeURIComponent("..."))' argument
+        function jsArg(v) { return encodeURIComponent(String(v == null ? '' : v)).replace(/'/g, '%27'); }
     </script>
 </body>
 </html>

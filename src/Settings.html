@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <title>SheetGuard Settings</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #202124;
+            background-color: #fafafa;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+            color: white;
+            padding: 16px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .header h1 { font-size: 18px; font-weight: 500; }
+
+        .container { padding: 16px; }
+
+        .section {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e0e0e0;
+            font-weight: 500;
+        }
+
+        .section-content { padding: 16px; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group:last-child { margin-bottom: 0; }
+
+        .checkbox-row { display: flex; align-items: flex-start; gap: 8px; }
+        .checkbox-row input[type="checkbox"] { margin-top: 3px; }
+        .checkbox-row label { font-weight: 500; color: #3c4043; cursor: pointer; }
+
+        .hint { font-size: 12px; color: #5f6368; margin-top: 4px; margin-left: 22px; }
+
+        .form-group > label { display: block; font-weight: 500; color: #3c4043; margin-bottom: 4px; }
+
+        .input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            font-size: 14px;
+            min-height: 36px;
+        }
+
+        .input:focus { outline: 2px solid #1a73e8; outline-offset: 0; border-color: #1a73e8; }
+        .input:disabled { background: #f1f3f4; color: #5f6368; }
+        .form-group > label + .input + .hint { margin-left: 0; }
+
+        .sheet-list {
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            max-height: 150px;
+            overflow-y: auto;
+            background: white;
+            padding: 8px 12px;
+        }
+
+        .sheet-list .checkbox-row { margin-bottom: 6px; }
+        .sheet-list .checkbox-row:last-child { margin-bottom: 0; }
+        .sheet-list label { font-weight: 400; }
+
+        .button {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            min-height: 36px;
+        }
+
+        .button:hover { background: #1557b0; }
+        .button:disabled { background: #f1f3f4; color: #5f6368; cursor: not-allowed; }
+
+        .alert { padding: 10px 14px; border-radius: 4px; margin-bottom: 12px; font-size: 13px; }
+        .alert.success { background: #e6f4ea; color: #137333; }
+        .alert.error { background: #fce8e6; color: #d93025; }
+
+        .spinner { color: #5f6368; font-size: 13px; }
+        .disabled-note { opacity: 0.6; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛡️ SheetGuard Settings</h1>
+    </div>
+
+    <div class="container">
+        <div id="alertHost"></div>
+
+        <div class="section">
+            <div class="section-header">Alerts</div>
+            <div class="section-content">
+                <div class="form-group">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="emailAlerts" disabled>
+                        <label for="emailAlerts">Email on unauthorized edit attempts</label>
+                    </div>
+                    <div class="hint">When someone edits a protected range without permission, an alert email is sent to the notification address below.</div>
+                </div>
+                <div class="form-group">
+                    <label for="alertEmail">Notification address</label>
+                    <input type="email" id="alertEmail" class="input" placeholder="owner@example.com" disabled>
+                    <div class="hint">Alerts go here — the sheet owner or a security admin. Leave blank to use the spreadsheet owner. Alerts are never sent to the person who made the edit.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">Audit Trail</div>
+            <div class="section-content">
+                <div class="form-group">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="auditAllSheets" disabled onchange="toggleSheetList()">
+                        <label for="auditAllSheets">Audit edits on all sheets</label>
+                    </div>
+                    <div class="hint">When off, only the sheets selected below (plus protected ranges) are logged to the audit trail.</div>
+                </div>
+                <div class="form-group" id="auditedSheetsGroup">
+                    <div class="sheet-list" id="sheetList">
+                        <span class="spinner">Loading sheets…</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <button class="button" id="saveBtn" onclick="saveSettings()" disabled>Save Settings</button>
+            <span class="spinner" id="status">Loading current settings…</span>
+        </div>
+    </div>
+
+    <script>
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+        var loadedSettings = null;
+        var availableSheets = [];
+
+        function showAlert(message, type) {
+            var host = document.getElementById('alertHost');
+            host.innerHTML = '<div class="alert ' + type + '">' + escapeHtml(message) + '</div>';
+            setTimeout(function() { host.innerHTML = ''; }, 5000);
+        }
+
+        function toggleSheetList() {
+            var all = document.getElementById('auditAllSheets').checked;
+            document.getElementById('auditedSheetsGroup').classList.toggle('disabled-note', all);
+            document.querySelectorAll('#sheetList input[type="checkbox"]').forEach(function(cb) {
+                cb.disabled = all;
+            });
+        }
+
+        function renderSheetList() {
+            var container = document.getElementById('sheetList');
+            if (!availableSheets || availableSheets.length === 0) {
+                container.innerHTML = '<span class="spinner">No sheets found</span>';
+                return;
+            }
+            var audited = (loadedSettings && loadedSettings.auditedSheets) || [];
+            var html = '';
+            availableSheets.forEach(function(sheet, i) {
+                var checked = audited.indexOf(sheet.name) !== -1 ? ' checked' : '';
+                html += '<div class="checkbox-row">' +
+                    '<input type="checkbox" id="sheet-' + i + '" data-index="' + i + '"' + checked + '>' +
+                    '<label for="sheet-' + i + '">' + escapeHtml(sheet.name) + '</label>' +
+                '</div>';
+            });
+            container.innerHTML = html;
+            toggleSheetList();
+        }
+
+        function tryFinishLoading() {
+            if (loadedSettings === null || availableSheets === null) return;
+            document.getElementById('emailAlerts').checked = !!loadedSettings.emailAlerts;
+            document.getElementById('alertEmail').value = loadedSettings.alertEmail || '';
+            document.getElementById('auditAllSheets').checked = !!loadedSettings.auditAllSheets;
+            document.getElementById('emailAlerts').disabled = false;
+            document.getElementById('alertEmail').disabled = false;
+            document.getElementById('auditAllSheets').disabled = false;
+            document.getElementById('saveBtn').disabled = false;
+            document.getElementById('status').textContent = '';
+            renderSheetList();
+        }
+
+        function loadAll() {
+            google.script.run
+                .withSuccessHandler(function(settings) {
+                    loadedSettings = settings || {};
+                    tryFinishLoading();
+                })
+                .withFailureHandler(function(err) {
+                    document.getElementById('status').textContent = '';
+                    showAlert('Could not load settings: ' + err.message, 'error');
+                })
+                .getUserSettings();
+
+            google.script.run
+                .withSuccessHandler(function(sheets) {
+                    availableSheets = sheets || [];
+                    if (loadedSettings !== null) renderSheetList();
+                })
+                .withFailureHandler(function(err) {
+                    document.getElementById('sheetList').innerHTML = '<span class="spinner">Could not load sheets</span>';
+                })
+                .getAllSheets();
+        }
+
+        function saveSettings() {
+            var auditedSheets = [];
+            document.querySelectorAll('#sheetList input[type="checkbox"]').forEach(function(cb) {
+                if (cb.checked) {
+                    var idx = parseInt(cb.getAttribute('data-index'), 10);
+                    if (availableSheets[idx]) auditedSheets.push(availableSheets[idx].name);
+                }
+            });
+
+            var alertEmail = document.getElementById('alertEmail').value.trim();
+            if (alertEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(alertEmail)) {
+                showAlert('Please enter a valid notification email address.', 'error');
+                return;
+            }
+
+            var newSettings = {
+                emailAlerts: document.getElementById('emailAlerts').checked,
+                alertEmail: alertEmail,
+                auditAllSheets: document.getElementById('auditAllSheets').checked,
+                auditedSheets: auditedSheets
+            };
+
+            var btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+            btn.textContent = 'Saving…';
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    btn.disabled = false;
+                    btn.textContent = 'Save Settings';
+                    if (result && result.success) {
+                        showAlert('Settings saved', 'success');
+                    } else {
+                        showAlert('Save failed: ' + ((result && result.error) || 'unknown error'), 'error');
+                    }
+                })
+                .withFailureHandler(function(err) {
+                    btn.disabled = false;
+                    btn.textContent = 'Save Settings';
+                    showAlert('Save failed: ' + err.message, 'error');
+                })
+                .updateUserSettings(newSettings);
+        }
+
+        loadAll();
+    </script>
+</body>
+</html>

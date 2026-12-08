@@ -17,8 +17,15 @@ SheetGuard is a Google Sheets add-on designed to enhance data security and integ
 *   **Permission Manager:**
     *   Easily view and manage editors for protected ranges and sheets.
     *   Add or remove users from protected areas.
+*   **Bulk Protection by Pattern:**
+    *   Protect every sheet whose name matches a pattern (contains, starts with, ends with, is exactly, or a regular expression), or every column whose header matches a pattern across those sheets.
+    *   "Preview Matches" lists exactly what would be protected first, and applying it asks for a YES/NO confirmation naming the sheets and row counts before anything changes.
+    *   Column protection can cover the data rows only or include the header row.
 *   **Alerts for Unauthorized Access:**
-    *   Receive email notifications if unauthorized attempts are made to edit protected areas.
+    *   Receive email notifications if unauthorized attempts are made to edit protected areas. Alerts are sent to the configured owner/admin address, never to the person who made the edit.
+*   **Compliance Export:**
+    *   Writes a `_SheetGuard_Compliance` sheet with a point-in-time inventory of every protection (type, sheet, range, description, editors, warning-only) plus a summary of recent audit activity.
+    *   Can run on a schedule (daily, weekly on Mondays, or monthly on the 1st) at an hour you choose, interpreted in this spreadsheet's time zone, and email the summary to the configured owner address.
 
 ## 3. Technical Stack
 
