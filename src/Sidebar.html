@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SheetGuard - Protection Manager</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #202124;
+            background-color: #fafafa;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            color: white;
+            padding: 16px;
+            border-bottom: 1px solid #e0e0e0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 500;
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .header .icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            background: white;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        .container {
+            padding: 16px;
+            max-width: 100%;
+        }
+
+        .section {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e0e0e0;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-content {
+            padding: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #3c4043;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            background: white;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 1px #1a73e8;
+        }
+
+        .button {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            min-height: 36px;
+        }
+
+        .button:hover {
+            background: #1557b0;
+        }
+
+        .button:disabled {
+            background: #f1f3f4;
+            color: #5f6368;
+            cursor: not-allowed;
+        }
+
+        .button.secondary {
+            background: white;
+            color: #1a73e8;
+            border: 1px solid #dadce0;
+        }
+
+        .button.secondary:hover {
+            background: #f8f9fa;
+        }
+
+        .button.success {
+            background: #34a853;
+        }
+
+        .button.success:hover {
+            background: #137333;
+        }
+
+        .button.warning {
+            background: #fbbc04;
+            color: #202124;
+        }
+
+        .button.warning:hover {
+            background: #f9ab00;
+        }
+
+        .button.danger {
+            background: #ea4335;
+        }
+
+        .button.danger:hover {
+            background: #d33b2c;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .protection-list {
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+        }
+
+        .protection-item {
+            padding: 12px;
+            border-bottom: 1px solid #f1f3f4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .protection-item:last-child {
+            border-bottom: none;
+        }
+
+        .protection-item:hover {
+            background: #f8f9fa;
+        }
+
+        .protection-info {
+            flex: 1;
+        }
+
+        .protection-title {
+            font-weight: 500;
+            color: #202124;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .protection-type {
+            display: inline-block;
+            background: #e8f0fe;
+            color: #1a73e8;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .protection-type.sheet {
+            background: #e8f5e8;
+            color: #137333;
+        }
+
+        .protection-details {
+            font-size: 12px;
+            color: #5f6368;
+            margin-bottom: 2px;
+        }
+
+        .protection-editors {
+            font-size: 11px;
+            color: #5f6368;
+        }
+
+        .protection-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .stat-number.protected {
+            color: #34a853;
+        }
+
+        .stat-number.unprotected {
+            color: #f9ab00;
+        }
+
+        .stat-number.violations {
+            color: #d93025;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #5f6368;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .audit-log {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            background: white;
+        }
+
+        .audit-entry {
+            padding: 8px 12px;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 13px;
+        }
+
+        .audit-entry:last-child {
+            border-bottom: none;
+        }
+
+        .audit-entry.protected-edit {
+            border-left: 3px solid #d93025;
+            background: #ffebee;
+        }
+
+        .audit-timestamp {
+            font-weight: 500;
+            color: #202124;
+            margin-bottom: 2px;
+        }
+
+        .audit-details {
+            color: #5f6368;
+            margin-bottom: 2px;
+        }
+
+        .audit-action {
+            font-size: 11px;
+            color: #1a73e8;
+            text-transform: uppercase;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .alert.success {
+            background: #e8f5e8;
+            border: 1px solid #c3e6c3;
+            color: #137333;
+        }
+
+        .alert.error {
+            background: #fce8e6;
+            border: 1px solid #f9ab00;
+            color: #d93025;
+        }
+
+        .alert.info {
+            background: #e8f0fe;
+            border: 1px solid #aecbfa;
+            color: #1a73e8;
+        }
+
+        .alert.warning {
+            background: #fef7e0;
+            border: 1px solid #fdd663;
+            color: #e8710a;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e0e0e0;
+            margin-bottom: 16px;
+            background: white;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: #5f6368;
+            transition: all 0.2s;
+        }
+
+        .tab:first-child {
+            border-radius: 8px 0 0 0;
+        }
+
+        .tab:last-child {
+            border-radius: 0 8px 0 0;
+        }
+
+        .tab.active {
+            background: white;
+            color: #1a73e8;
+            border-bottom: 2px solid #1a73e8;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .editors-input {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+
+        .editor-tag {
+            display: inline-block;
+            background: #e8f0fe;
+            color: #1a73e8;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin: 2px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #5f6368;
+        }
+
+        .empty-state .icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            background: #f1f3f4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #5f6368;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #f1f3f4;
+            border-top: 2px solid #1a73e8;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .quick-action {
+            padding: 12px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: #5f6368;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .quick-action:hover {
+            border-color: #1a73e8;
+            color: #1a73e8;
+            background: #f8f9ff;
+        }
+
+        .quick-action .icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><span class="icon">🛡️</span>Protection Manager</h1>
+    </div>
+
+    <div class="container">
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <div class="quick-action" onclick="protectCurrentRange()">
+                <span class="icon">🎯</span>
+                <span>Protect Range</span>
+            </div>
+            <div class="quick-action" onclick="protectCurrentSheet()">
+                <span class="icon">📄</span>
+                <span>Protect Sheet</span>
+            </div>
+            <div class="quick-action" onclick="viewAuditLog()">
+                <span class="icon">📋</span>
+                <span>View Audit</span>
+            </div>
+            <div class="quick-action" onclick="openSettings()">
+                <span class="icon">⚙️</span>
+                <span>Settings</span>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('protect')">Protect</button>
+            <button class="tab" onclick="switchTab('manage')">Manage</button>
+            <button class="tab" onclick="switchTab('audit')">Audit</button>
+        </div>
+
+        <!-- Protect Tab -->
+        <div class="tab-content active" id="protectTab">
+            <!-- Protection Statistics -->
+            <div class="section">
+                <div class="section-header">
+                    <span>📊 Protection Overview</span>
+                    <button class="button secondary" onclick="refreshProtectionStats()">Refresh</button>
+                </div>
+                <div class="section-content">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number protected" id="totalProtections">0</div>
+                            <div class="stat-label">Total Protections</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number protected" id="sheetProtections">0</div>
+                            <div class="stat-label">Sheet Protections</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number protected" id="rangeProtections">0</div>
+                            <div class="stat-label">Range Protections</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number violations" id="recentViolations">0</div>
+                            <div class="stat-label">Recent Violations</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Range Protection -->
+            <div class="section">
+                <div class="section-header">
+                    <span>🎯 Protect Range</span>
+                </div>
+                <div class="section-content">
+                    <div class="form-group">
+                        <label>Range to Protect</label>
+                        <input type="text" id="protectRangeInput" placeholder="A1:C10 or select range in sheet">
+                        <div class="help-text">Enter a range notation or select cells in your sheet</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="rangeDescription" placeholder="Enter protection description">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Editors (Email addresses, one per line)</label>
+                        <textarea id="rangeEditors" rows="3" placeholder="user@example.com&#10;another@example.com&#10;Leave empty to restrict to yourself only"></textarea>
+                        <div class="help-text">Only these users will be able to edit the protected range</div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="button success" onclick="protectRange()">
+                            Protect Range
+                        </button>
+                        <button class="button secondary" onclick="useSelectedRange()">
+                            Use Selected Range
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sheet Protection -->
+            <div class="section">
+                <div class="section-header">
+                    <span>📄 Protect Sheet</span>
+                </div>
+                <div class="section-content">
+                    <div class="form-group">
+                        <label>Sheet to Protect</label>
+                        <select id="sheetSelector">
+                            <option value="">Loading sheets...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="sheetDescription" placeholder="Enter protection description">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Editors (Email addresses, one per line)</label>
+                        <textarea id="sheetEditors" rows="3" placeholder="user@example.com&#10;another@example.com&#10;Leave empty to restrict to yourself only"></textarea>
+                        <div class="help-text">Only these users will be able to edit the protected sheet</div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="button success" onclick="protectSheet()">
+                            Protect Sheet
+                        </button>
+                        <button class="button secondary" onclick="refreshSheets()">
+                            Refresh Sheets
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manage Tab -->
+        <div class="tab-content" id="manageTab">
+            <!-- Current Protections -->
+            <div class="section">
+                <div class="section-header">
+                    <span>🔒 Current Protections</span>
+                    <button class="button secondary" onclick="loadProtections()">Refresh</button>
+                </div>
+                <div class="section-content">
+                    <div class="protection-list" id="protectionsList">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div>Loading protections...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bulk Actions -->
+            <div class="section">
+                <div class="section-header">
+                    <span>⚡ Bulk Actions</span>
+                </div>
+                <div class="section-content">
+                    <div class="button-group">
+                        <button class="button warning" onclick="removeAllRangeProtections()">
+                            Remove All Range Protections
+                        </button>
+                        <button class="button danger" onclick="removeAllProtections()">
+                            Remove All Protections
+                        </button>
+                    </div>
+                    <div class="help-text">
+                        ⚠️ <strong>Warning:</strong> Bulk actions cannot be undone. Use with caution.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audit Tab -->
+        <div class="tab-content" id="auditTab">
+            <!-- Recent Activity -->
+            <div class="section">
+                <div class="section-header">
+                    <span>🕒 Recent Activity</span>
+                    <button class="button secondary" onclick="refreshAuditLog()">Refresh</button>
+                </div>
+                <div class="section-content">
+                    <div class="audit-log" id="auditLogList">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <div>Loading audit log...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Actions -->
+            <div class="section">
+                <div class="section-header">
+                    <span>📊 Audit Actions</span>
+                </div>
+                <div class="section-content">
+                    <div class="button-group">
+                        <button class="button success" onclick="exportAuditReport()">
+                            Export Full Report
+                        </button>
+                        <button class="button secondary" onclick="viewFullAuditLog()">
+                            View Full Log
+                        </button>
+                    </div>
+                    <div class="help-text">
+                        💡 Export creates a detailed spreadsheet with all audit entries for analysis.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Section -->
+        <div class="section">
+            <div class="section-header">
+                <span>💡 Tips & Help</span>
+            </div>
+            <div class="section-content">
+                <div class="help-text">
+                    <strong>Getting Started:</strong><br>
+                    1. Protect important ranges or entire sheets<br>
+                    2. Specify who can edit protected areas<br>
+                    3. Monitor changes through the audit log<br>
+                    4. Export reports for compliance and analysis<br><br>
+                    
+                    <strong>Best Practices:</strong><br>
+                    • Use descriptive names for protections<br>
+                    • Regularly review audit logs for unauthorized access<br>
+                    • Keep editor lists minimal and up-to-date<br>
+                    • Export audit reports periodically for compliance<br><br>
+                    
+                    <strong>Security Features:</strong><br>
+                    • Real-time change tracking and logging<br>
+                    • Email alerts for unauthorized edit attempts<br>
+                    • Granular permission controls<br>
+                    • Comprehensive audit trails
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div id="loadingText">Loading...</div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentProtections = [];
+        let auditEntries = [];
+        let sheets = [];
+
+        // Initialize the sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSidebar();
+        });
+
+        function initializeSidebar() {
+            loadAvailableSheets();
+            loadProtections();
+            loadAuditLog();
+            refreshProtectionStats();
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            // Auto-fill range input when user types
+            document.getElementById('protectRangeInput').addEventListener('focus', function() {
+                // This would ideally get the currently selected range from the sheet
+                // For now, we'll show a helpful placeholder
+            });
+        }
+
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + 'Tab').classList.add('active');
+
+            // Refresh data when switching to certain tabs
+            if (tabName === 'manage') {
+                loadProtections();
+            } else if (tabName === 'audit') {
+                loadAuditLog();
+            }
+        }
+
+        function loadAvailableSheets() {
+            const sheetSelector = document.getElementById('sheetSelector');
+            sheetSelector.innerHTML = '<option value="">Loading sheets...</option>';
+            
+            google.script.run
+                .withSuccessHandler(function(sheetList) {
+                    sheets = sheetList;
+                    displaySheetOptions(sheetList);
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Error loading sheets:', error);
+                    sheetSelector.innerHTML = '<option value="">Error loading sheets</option>';
+                })
+                .getAllSheets();
+        }
+
+        function displaySheetOptions(sheetList) {
+            const sheetSelector = document.getElementById('sheetSelector');
+            
+            if (!sheetList || sheetList.length === 0) {
+                sheetSelector.innerHTML = '<option value="">No sheets found</option>';
+                return;
+            }
+
+            let html = '<option value="">Select a sheet...</option>';
+            sheetList.forEach(sheet => {
+                const selected = sheet.isActive ? ' selected' : '';
+                html += `<option value="${sheet.name}"${selected}>${sheet.name}${sheet.isActive ? ' (Active)' : ''}</option>`;
+            });
+
+            sheetSelector.innerHTML = html;
+        }
+
+        function refreshSheets() {
+            loadAvailableSheets();
+            showAlert('Sheet list refreshed', 'info');
+        }
+
+        function useSelectedRange() {
+            showAlert('Please select a range in your sheet, then click this button again', 'info');
+            // This would ideally get the selected range from Google Sheets
+            // For now, we'll provide instructions
+        }
+
+        function protectCurrentRange() {
+            const rangeInput = document.getElementById('protectRangeInput');
+            rangeInput.focus();
+            showAlert('Enter the range you want to protect (e.g., A1:C10)', 'info');
+        }
+
+        function protectCurrentSheet() {
+            switchTab('protect');
+            document.getElementById('sheetSelector').focus();
+            showAlert('Select the sheet you want to protect', 'info');
+        }
+
+        function protectRange() {
+            const rangeNotation = document.getElementById('protectRangeInput').value.trim();
+            const description = document.getElementById('rangeDescription').value.trim();
+            const editorsText = document.getElementById('rangeEditors').value.trim();
+            
+            if (!rangeNotation) {
+                showAlert('Please enter a range to protect', 'error');
+                return;
+            }
+            
+            if (!description) {
+                showAlert('Please enter a description for the protection', 'error');
+                return;
+            }
+            
+            const editors = editorsText ? editorsText.split('\n').filter(email => email.trim()) : [];
+            
+            showAlert('Protecting range...', 'info');
+            
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        showAlert(`Range ${rangeNotation} protected successfully!`, 'success');
+                        clearProtectionForm('range');
+                        loadProtections();
+                        refreshProtectionStats();
+                    } else {
+                        showAlert('Error protecting range: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Error protecting range:', error);
+                    showAlert('Error protecting range', 'error');
+                })
+                .protectRange(rangeNotation, description, editors);
+        }
+
+        function protectSheet() {
+            const sheetName = document.getElementById('sheetSelector').value;
+            const description = document.getElementById('sheetDescription').value.trim();
+            const editorsText = document.getElementById('sheetEditors').value.trim();
+            
+            if (!sheetName) {
+                showAlert('Please select a sheet to protect', 'error');
+                return;
+            }
+            
+            if (!description) {
+                showAlert('Please enter a description for the protection', 'error');
+                return;
+            }
+            
+            const editors = editorsText ? editorsText.split('\n').filter(email => email.trim()) : [];
+            
+            showAlert('Protecting sheet...', 'info');
+            
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        showAlert(`Sheet "${sheetName}" protected successfully!`, 'success');
+                        clearProtectionForm('sheet');
+                        loadProtections();
+                        refreshProtectionStats();
+                    } else {
+                        showAlert('Error protecting sheet: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Error protecting sheet:', error);
+                    showAlert('Error protecting sheet', 'error');
+                })
+                .protectSheet(sheetName, description, editors);
+        }
+
+        function clearProtectionForm(type) {
+            if (type === 'range') {
+                document.getElementById('protectRangeInput').value = '';
+                document.getElementById('rangeDescription').value = '';
+                document.getElementById('rangeEditors').value = '';
+            } else if (type === 'sheet') {
+                document.getElementById('sheetSelector').value = '';
+                document.getElementById('sheetDescription').value = '';
+                document.getElementById('sheetEditors').value = '';
+            }
+        }
+
+        function loadProtections() {
+            const protectionsList = document.getElementById('protectionsList');
+            protectionsList.innerHTML = '<div class="loading"><div class="spinner"></div><div>Loading protections...</div></div>';
+            
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        currentProtections = result.protections;
+                        displayProtections(result.protections);
+                    } else {
+                        showAlert('Error loading protections: ' + result.error, 'error');
+                        protectionsList.innerHTML = '<div class="empty-state"><div class="icon">❌</div><div>Error loading protections</div></div>';
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Error loading protections:', error);
+                    protectionsList.innerHTML = '<div class="empty-state"><div class="icon">❌</div><div>Error loading protections</div></div>';
+                })
+                .getAllProtections();
+        }
+
+        function displayProtections(protections) {
+            const protectionsList = document.getElementById('protectionsList');
+            
+            if (!protections || protections.length === 0) {
+                protectionsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">🔒</div>
+                        <div>No protections found</div>
+                        <div style="font-size: 12px; margin-top: 8px;">Create your first protection using the Protect tab</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            protections.forEach(protection => {
+                const editorsText = protection.editors.length > 0 ? 
+                    protection.editors.slice(0, 2).join(', ') + (protection.editors.length > 2 ? ` +${protection.editors.length - 2}` : '') :
+                    'No editors';
+                    
+                html += `
+                    <div class="protection-item">
+                        <div class="protection-info">
+                            <div class="protection-title">
+                                <span>${escapeHtml(protection.description || 'Unnamed Protection')}</span>
+                                <span class="protection-type ${protection.type.toLowerCase()}">${protection.type}</span>
+                            </div>
+                            <div class="protection-details">
+                                Sheet: ${escapeHtml(protection.sheet)} | Range: ${escapeHtml(protection.range)}
+                            </div>
+                            <div class="protection-editors">
+                                Editors: ${escapeHtml(editorsText)}
+                            </div>
+                        </div>
+                        <div class="protection-actions">
+                            <button class="button danger" style="font-size: 12px; padding: 4px 8px;" 
+                                    onclick="removeProtection('${escapeHtml(protection.sheet)}', '${protection.type === 'RANGE' ? escapeHtml(protection.range) : ''}')">
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            protectionsList.innerHTML = html;
+        }
+
+        function removeProtection(sheetName, rangeNotation) {
+            const confirmMessage = rangeNotation ? 
+                `Remove protection from range ${rangeNotation} in sheet "${sheetName}"?` :
+                `Remove protection from entire sheet "${sheetName}"?`;
+                
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+            
+            showAlert('Removing protection...', 'info');
+            
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        showAlert('Protection removed successfully!', 'success');
+                        loadProtections();
+                        refreshProtectionStats();
+                    } else {
+                        showAlert('Error removing protection: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Error removing protection:', error);
+                    showAlert('Error removing protection', 'error');
+                })
+                .removeProtection(sheetName, rangeNotation || null);
+        }
+
+        function removeAllRangeProtections() {
+            if (!confirm('Remove ALL range protections? This cannot be undone.')) {
+                return;
+            }
+            
+            const rangeProtections = currentProtections.filter(p => p.type === 'RANGE');
+            if (rangeProtections.length === 0) {
+                showAlert('No range protections to remove', 'info');
+                return;
+            }
+            
+            // Remove each range protection
+            let removed = 0;
+            rangeProtections.forEach((protection, index) => {
+                setTimeout(() => {
+                    google.script.run
+                        .withSuccessHandler(function(result) {
+                            removed++;
+                            if (removed === rangeProtections.length) {
+                                showAlert(`Removed ${removed} range protections`, 'success');
+                                loadProtections();
+                                refreshProtectionStats();
+                            }
+                        })
+                        .removeProtection(protection.sheet, protection.range);
+                }, index * 100); // Stagger requests
+            });
+        }
+
+        function removeAllProtections() {
+            if (!confirm('Remove ALL protections (ranges AND sheets)? This cannot be undone.')) {
+                return;
+            }
+            
+            if (currentProtections.length === 0) {
+                showAlert('No protections to remove', 'info');
+                return;
+            }
+            
+            // Remove each protection
+            let removed = 0;
+            currentProtections.forEach((protection, index) => {
+                setTimeout(() => {
+                    google.script.run
+                        .withSuccessHandler(function(result) {
+                            removed++;
+                            if (removed === currentProtections.length) {
+                                showAlert(`Removed ${removed} protections`, 'success');
+                                loadProtections();
+                                refreshProtectionStats();
+                            }
+                        })
+                        .removeProtection(protection.sheet, protection.type === 'RANGE' ? protection.range : null);
+                }, index * 150); // Stagger requests
+            });
+        }
+
+        function loadAuditLog() {
+            const auditLogList = document.getElementById('auditLogList');
+            auditLogList.innerHTML = '<div class="loading"><div class="spinner"></div><div>Loading audit log...</div></div>';
+            
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        auditEntries = result.entries;
+                        displayAuditEntries(result.entries);
+                    } else {
+                        showAlert('Error loading audit log: ' + result.error, 'error');
+                        auditLogList.innerHTML = '<div class="empty-state"><div class="icon">❌</div><div>Error loading audit log</div></div>';
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Error loading audit log:', error);
+                    auditLogList.innerHTML = '<div class="empty-state"><div class="icon">❌</div><div>Error loading audit log</div></div>';
+                })
+                .getAuditLogData(50);
+        }
+
+        function displayAuditEntries(entries) {
+            const auditLogList = document.getElementById('auditLogList');
+            
+            if (!entries || entries.length === 0) {
+                auditLogList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <div>No audit entries yet</div>
+                        <div style="font-size: 12px; margin-top: 8px;">Activity will appear here as users edit protected areas</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            entries.forEach(entry => {
+                const isProtectedEdit = entry.isProtectedRange;
+                const timestamp = new Date(entry.timestamp).toLocaleString();
+                
+                html += `
+                    <div class="audit-entry ${isProtectedEdit ? 'protected-edit' : ''}">
+                        <div class="audit-timestamp">${timestamp}</div>
+                        <div class="audit-details">
+                            ${escapeHtml(entry.user)} • ${escapeHtml(entry.sheet)} • ${escapeHtml(entry.range)}
+                        </div>
+                        <div class="audit-details">
+                            "${escapeHtml(entry.oldValue || '')}" → "${escapeHtml(entry.newValue || '')}"
+                        </div>
+                        <div class="audit-action">${entry.actionType}${isProtectedEdit ? ' (PROTECTED)' : ''}</div>
+                    </div>
+                `;
+            });
+
+            auditLogList.innerHTML = html;
+        }
+
+        function refreshAuditLog() {
+            loadAuditLog();
+        }
+
+        function viewFullAuditLog() {
+            google.script.run.viewAuditLog();
+        }
+
+        function exportAuditReport() {
+            showAlert('Exporting audit report...', 'info');
+            
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        showAlert(`Audit report exported! ${result.entriesExported} entries in new sheet.`, 'success');
+                    } else {
+                        showAlert('Error exporting report: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Error exporting audit report:', error);
+                    showAlert('Error exporting audit report', 'error');
+                })
+                .exportAuditLog();
+        }
+
+        function refreshProtectionStats() {
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        displayProtectionStats(result.statistics);
+                    }
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Error getting protection statistics:', error);
+                })
+                .getProtectionStatistics();
+        }
+
+        function displayProtectionStats(stats) {
+            document.getElementById('totalProtections').textContent = stats.totalProtections;
+            document.getElementById('sheetProtections').textContent = stats.sheetProtections;
+            document.getElementById('rangeProtections').textContent = stats.rangeProtections;
+            document.getElementById('recentViolations').textContent = stats.unauthorizedAttempts;
+        }
+
+        function viewAuditLog() {
+            google.script.run.viewAuditLog();
+        }
+
+        function openSettings() {
+            google.script.run.openSettings();
+        }
+
+        function showAlert(message, type) {
+            // Remove existing alerts
+            document.querySelectorAll('.alert').forEach(el => el.remove());
+            
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.innerHTML = `
+                <span>${getAlertIcon(type)}</span>
+                <span>${escapeHtml(message)}</span>
+            `;
+            
+            document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        function getAlertIcon(type) {
+            const icons = {
+                success: '✅',
+                error: '❌',
+                info: 'ℹ️',
+                warning: '⚠️'
+            };
+            return icons[type] || 'ℹ️';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
